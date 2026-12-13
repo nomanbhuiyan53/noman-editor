@@ -1,0 +1,5440 @@
+import { forwardRef as e, useCallback as t, useEffect as n, useImperativeHandle as r, useMemo as i, useRef as a, useState as o } from "react";
+import { EditorContent as s, NodeViewContent as c, NodeViewWrapper as l, ReactNodeViewRenderer as u, useEditor as d } from "@tiptap/react";
+import f from "@tiptap/starter-kit";
+import p from "@tiptap/extension-underline";
+import m from "@tiptap/extension-text-align";
+import { Color as h, FontFamily as g, FontSize as _, LineHeight as v, TextStyle as y } from "@tiptap/extension-text-style";
+import b from "@tiptap/extension-highlight";
+import x from "@tiptap/extension-link";
+import { Table as S, TableCell as C, TableHeader as w, TableRow as T } from "@tiptap/extension-table";
+import E from "@tiptap/extension-task-list";
+import ee from "@tiptap/extension-task-item";
+import D from "@tiptap/extension-subscript";
+import te from "@tiptap/extension-superscript";
+import ne from "@tiptap/extension-placeholder";
+import re from "@tiptap/extension-character-count";
+import ie from "@tiptap/extension-typography";
+import O from "@tiptap/extension-code-block-lowlight";
+import { common as k, createLowlight as ae } from "lowlight";
+import { AlertTriangle as oe, AlignCenter as se, AlignJustify as A, AlignLeft as ce, AlignRight as j, Bold as le, Calendar as ue, CaseSensitive as de, Check as M, CheckSquare as fe, ChevronDown as pe, ChevronRight as me, ChevronRightSquare as he, ChevronUp as ge, Code as N, Code2 as _e, Columns2 as ve, Copy as ye, Crop as be, Eye as P, FlipHorizontal2 as xe, FlipVertical2 as Se, Frame as Ce, Heading1 as we, Heading2 as Te, Heading3 as F, Highlighter as Ee, ImageOff as De, ImagePlus as I, Images as Oe, IndentDecrease as ke, IndentIncrease as L, Info as Ae, Italic as je, Lightbulb as Me, Link2 as Ne, List as Pe, ListOrdered as Fe, Maximize2 as Ie, Merge as Le, Minimize2 as Re, Minus as ze, Omega as Be, PaintBucket as Ve, Palette as He, Plus as Ue, Quote as We, Redo2 as Ge, RefreshCw as Ke, RemoveFormatting as qe, Replace as Je, RotateCcw as Ye, RotateCw as Xe, Rows2 as Ze, Search as Qe, SeparatorHorizontal as $e, Smile as et, Split as tt, Square as nt, StickyNote as rt, Strikethrough as it, Subscript as at, Superscript as ot, Table as st, Trash2 as ct, Underline as lt, Undo2 as ut, Unlink as dt, Upload as ft, Video as pt, X as mt } from "lucide-react";
+import { Extension as ht, Node as gt, mergeAttributes as _t } from "@tiptap/core";
+import vt from "dompurify";
+import yt from "turndown";
+import { Fragment as R, jsxDEV as z } from "react/jsx-dev-runtime";
+import { Plugin as bt, PluginKey as xt } from "@tiptap/pm/state";
+import { Decoration as St, DecorationSet as Ct } from "@tiptap/pm/view";
+// src/components/editor/types.ts
+var wt = {
+	history: !0,
+	typography: !0,
+	formatting: !0,
+	colors: !0,
+	alignment: !0,
+	lists: !0,
+	links: !0,
+	images: !0,
+	tables: !0,
+	codeBlocks: !0,
+	blocks: !0,
+	embeds: !0,
+	symbolsAndEmoji: !0,
+	findAndReplace: !0,
+	fullscreen: !0
+}, Tt = /* @__PURE__ */ new Set([
+	"http:",
+	"https:",
+	"mailto:",
+	"tel:"
+]), Et = /* @__PURE__ */ new Set([
+	"http:",
+	"https:",
+	"blob:"
+]);
+function B(e) {
+	let t = e.trim();
+	if (!t) return null;
+	if (t.startsWith("#") || t.startsWith("/")) return t;
+	let n = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(t) ? t : `https://${t}`;
+	try {
+		let e = new URL(n);
+		return Tt.has(e.protocol) ? e.href : null;
+	} catch {
+		return null;
+	}
+}
+function V(e) {
+	let t = e.trim();
+	if (!t) return null;
+	if (t.startsWith("/") || /^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(t)) return t;
+	try {
+		let e = new URL(t);
+		return Et.has(e.protocol) ? e.href : null;
+	} catch {
+		return null;
+	}
+}
+function Dt(e) {
+	let t = e.trim();
+	if (!t) return null;
+	let n;
+	try {
+		n = new URL(t.startsWith("http") ? t : `https://${t}`);
+	} catch {
+		return null;
+	}
+	let r = n.hostname.replace(/^www\./, "").toLowerCase();
+	if (r === "youtube.com" || r === "m.youtube.com" || r === "youtube-nocookie.com") {
+		let e = n.searchParams.get("v");
+		if (e && /^[A-Za-z0-9_-]{6,15}$/.test(e)) return `https://www.youtube-nocookie.com/embed/${e}`;
+		let t = n.pathname.match(/^\/(embed|shorts)\/([A-Za-z0-9_-]{6,15})/);
+		return t ? `https://www.youtube-nocookie.com/embed/${t[2]}` : null;
+	}
+	if (r === "youtu.be") {
+		let e = n.pathname.replace(/^\//, "").split("/")[0];
+		return e && /^[A-Za-z0-9_-]{6,15}$/.test(e) ? `https://www.youtube-nocookie.com/embed/${e}` : null;
+	}
+	if (r === "vimeo.com" || r === "player.vimeo.com") {
+		let e = n.pathname.match(/\/(?:video\/)?(\d{5,15})/);
+		return e ? `https://player.vimeo.com/video/${e[1]}` : null;
+	}
+	return null;
+}
+var Ot = ["https://www.youtube-nocookie.com/embed/", "https://player.vimeo.com/video/"], kt = !1;
+function At() {
+	kt || (kt = !0, vt.addHook("afterSanitizeAttributes", (e) => {
+		if (e.nodeName === "IFRAME") {
+			let t = e.getAttribute("src") || "";
+			Ot.some((e) => t.startsWith(e)) ? e.setAttribute("referrerpolicy", "strict-origin-when-cross-origin") : e.parentNode?.removeChild(e);
+		}
+		e.nodeName === "A" && e.getAttribute("target") === "_blank" && e.setAttribute("rel", "noopener noreferrer");
+	}));
+}
+function jt(e) {
+	return At(), vt.sanitize(e, {
+		USE_PROFILES: { html: !0 },
+		ADD_TAGS: [
+			"figure",
+			"figcaption",
+			"details",
+			"summary",
+			"iframe",
+			"mark",
+			"sub",
+			"sup"
+		],
+		ADD_ATTR: [
+			"target",
+			"rel",
+			"style",
+			"class",
+			"colspan",
+			"rowspan",
+			"colwidth",
+			"data-type",
+			"data-variant",
+			"data-align",
+			"data-radius",
+			"data-border",
+			"data-width",
+			"data-checked",
+			"data-indent",
+			"data-title",
+			"open",
+			"allow",
+			"allowfullscreen",
+			"frameborder",
+			"referrerpolicy",
+			"title",
+			"loading"
+		],
+		ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel|blob):|\/|#|data:image\/(?:png|jpeg|jpg|gif|webp|avif);base64,)/i,
+		FORBID_TAGS: [
+			"script",
+			"object",
+			"embed",
+			"form",
+			"style"
+		],
+		FORBID_ATTR: [
+			"onerror",
+			"onload",
+			"onclick",
+			"onmouseover",
+			"onfocus"
+		]
+	});
+}
+function Mt(e) {
+	let t = jt(e).trim();
+	if (!t) return "";
+	let n = t.replace(/>\s+</g, "><").replace(/(<[^/][^>]*>)/g, "\n$1").replace(/(<\/[^>]+>)/g, "\n$1\n").split("\n").map((e) => e.trim()).filter(Boolean), r = /* @__PURE__ */ new Set([
+		"img",
+		"br",
+		"hr",
+		"input",
+		"col",
+		"meta",
+		"link"
+	]), i = /* @__PURE__ */ new Set([
+		"strong",
+		"em",
+		"u",
+		"s",
+		"code",
+		"span",
+		"a",
+		"mark",
+		"sub",
+		"sup"
+	]), a = 0, o = [];
+	for (let e of n) {
+		let t = e.match(/^<\/([a-zA-Z0-9-]+)/), n = e.match(/^<([a-zA-Z0-9-]+)([^>]*)>/);
+		if (t) {
+			let n = t[1].toLowerCase();
+			i.has(n) || (a = Math.max(0, a - 1)), o.push(`${"  ".repeat(a)}${e}`);
+		} else if (n) {
+			let t = n[1].toLowerCase(), s = e.endsWith("/>") || r.has(t);
+			o.push(`${"  ".repeat(a)}${e}`), !s && !i.has(t) && (a += 1);
+		} else o.push(`${"  ".repeat(a)}${e}`);
+	}
+	return o.join("\n");
+}
+function Nt(e) {
+	let t = new yt({
+		headingStyle: "atx",
+		hr: "---",
+		bulletListMarker: "-",
+		codeBlockStyle: "fenced",
+		emDelimiter: "*",
+		strongDelimiter: "**"
+	});
+	return t.addRule("strikethrough", {
+		filter: ["del", "s"],
+		replacement: (e) => `~~${e}~~`
+	}), t.addRule("highlight", {
+		filter: "mark",
+		replacement: (e) => `==${e}==`
+	}), t.addRule("taskListItem", {
+		filter: (e) => e.nodeName === "LI" && e.getAttribute("data-type") === "taskItem",
+		replacement: (e, t) => {
+			let n = t.getAttribute("data-checked") === "true", r = e.replace(/^\n+|\n+$/g, "").replace(/\n+/g, "\n  ");
+			return `- [${n ? "x" : " "}] ${r}\n`;
+		}
+	}), t.addRule("dynamicFigure", {
+		filter: (e) => e.nodeName === "FIGURE" && e.getAttribute("data-type") === "dynamic-image",
+		replacement: (e, t) => {
+			let n = t, r = n.querySelector("img"), i = n.querySelector("figcaption")?.textContent?.trim() || "", a = r?.getAttribute("src") || "", o = `![${r?.getAttribute("alt") || i || "Image"}](${a})`;
+			return i ? `\n\n${o}\n*${i}*\n\n` : `\n\n${o}\n\n`;
+		}
+	}), t.addRule("fencedCodeBlockWithLang", {
+		filter: (e) => e.nodeName === "PRE" && !!(e.firstChild && e.firstChild.nodeName === "CODE"),
+		replacement: (e, t) => {
+			let n = t.firstChild, r = (n.getAttribute("class") || "").match(/language-([a-zA-Z0-9_-]+)/);
+			return `\n\n\`\`\`${r ? r[1] : ""}\n${(n.textContent || "").replace(/\n$/, "")}\n\`\`\`\n\n`;
+		}
+	}), t.addRule("gfmTable", {
+		filter: "table",
+		replacement: (e, t) => {
+			let n = t, r = Array.from(n.querySelectorAll("tr"));
+			if (r.length === 0) return "";
+			let i = r.map((e) => Array.from(e.querySelectorAll("th, td")).map((e) => (e.textContent || "").trim().replace(/\|/g, "\\|").replace(/\n+/g, " "))), a = Math.max(...i.map((e) => e.length), 1), o = i.map((e) => {
+				let t = [...e];
+				for (; t.length < a;) t.push("");
+				return t;
+			}), s = `| ${o[0].join(" | ")} |`, c = `| ${o[0].map(() => "---").join(" | ")} |`, l = o.slice(1).map((e) => `| ${e.join(" | ")} |`).join("\n");
+			return `\n\n${s}\n${c}${l ? `\n${l}` : ""}\n\n`;
+		}
+	}), t.addRule("callout", {
+		filter: (e) => e.nodeName === "DIV" && e.getAttribute("data-type") === "callout",
+		replacement: (e, t) => `\n\n> [!${(t.getAttribute("data-variant") || "note").toUpperCase()}]\n${e.trim().split("\n").map((e) => `> ${e}`).join("\n")}\n\n`
+	}), t.addRule("pageBreak", {
+		filter: (e) => e.nodeName === "DIV" && e.getAttribute("data-type") === "page-break",
+		replacement: () => "\n\n<!-- pagebreak -->\n\n"
+	}), t.turndown(jt(e)).trim();
+}
+// src/components/editor/components/ImageCropModal.tsx
+var H = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = [
+	{
+		label: "Free",
+		ratio: null
+	},
+	{
+		label: "16:9",
+		ratio: 16 / 9
+	},
+	{
+		label: "4:3",
+		ratio: 4 / 3
+	},
+	{
+		label: "1:1",
+		ratio: 1
+	},
+	{
+		label: "3:4",
+		ratio: .75
+	}
+], Ft = ({ src: e, onClose: t, onApply: r }) => {
+	let i = a(null), s = a(null), [c, l] = o(null), [u, d] = o(null), [f, p] = o(0), [m, h] = o(!1), [g, _] = o(!1), [v, y] = o(null), [b, x] = o("image/jpeg"), [S, C] = o(!1), [w, T] = o({
+		x: .08,
+		y: .08,
+		w: .84,
+		h: .84
+	}), [E, ee] = o({
+		width: 0,
+		height: 0
+	}), D = a(null);
+	n(() => {
+		d(null);
+		let t = new Image();
+		e.startsWith("data:") || e.startsWith("blob:") || e.startsWith("/") || (t.crossOrigin = "anonymous"), t.onload = () => {
+			l(t);
+		}, t.onerror = () => {
+			d("This external image host restricts cross-origin pixel access for cropping. Upload a local file or use an image with CORS enabled.");
+		}, t.src = e;
+	}, [e]), n(() => {
+		if (!c || !i.current) return;
+		let e = i.current, t = e.getContext("2d");
+		if (!t) return;
+		let n = f % 180 != 0, r = n ? c.naturalHeight : c.naturalWidth, a = n ? c.naturalWidth : c.naturalHeight;
+		ee({
+			width: r,
+			height: a
+		});
+		let o = Math.min(1, 780 / Math.max(r, a));
+		e.width = Math.max(1, Math.round(r * o)), e.height = Math.max(1, Math.round(a * o)), t.clearRect(0, 0, e.width, e.height), t.save(), t.translate(e.width / 2, e.height / 2), t.rotate(f * Math.PI / 180), t.scale(m ? -1 : 1, g ? -1 : 1);
+		let s = c.naturalWidth * o, l = c.naturalHeight * o;
+		t.drawImage(c, -s / 2, -l / 2, s, l), t.restore();
+	}, [
+		c,
+		f,
+		m,
+		g
+	]);
+	let te = (e) => {
+		if (y(e), !e || !E.width || !E.height) return;
+		let t = E.width / E.height, n = .8, r = n * t / e;
+		r > .85 && (r = .85, n = r * e / t), n = Math.min(.95, Math.max(.15, n)), r = Math.min(.95, Math.max(.15, r)), T({
+			x: (1 - n) / 2,
+			y: (1 - r) / 2,
+			w: n,
+			h: r
+		});
+	};
+	n(() => {
+		let e = (e) => {
+			let t = D.current, n = s.current;
+			if (!t || !n) return;
+			let r = n.getBoundingClientRect();
+			if (r.width <= 0 || r.height <= 0) return;
+			let i = (e.clientX - t.startX) / r.width, a = (e.clientY - t.startY) / r.height, o = t.startCrop, c = .08, l = E.width && E.height ? E.width / E.height : 1;
+			if (t.type === "move") {
+				let e = Math.max(0, Math.min(1 - o.w, o.x + i)), t = Math.max(0, Math.min(1 - o.h, o.y + a));
+				T({
+					...o,
+					x: e,
+					y: t
+				});
+				return;
+			}
+			let u = o.x, d = o.y, f = o.w, p = o.h;
+			if (t.type === "se") f = Math.max(c, Math.min(1 - o.x, o.w + i)), p = v ? f * l / v : Math.max(c, Math.min(1 - o.y, o.h + a)), o.y + p > 1 && (p = 1 - o.y, v && (f = p * v / l));
+			else if (t.type === "sw") {
+				let e = o.x + o.w - c;
+				u = Math.max(0, Math.min(e, o.x + i)), f = o.x + o.w - u, p = v ? f * l / v : Math.max(c, Math.min(1 - o.y, o.h + a)), o.y + p > 1 && (p = 1 - o.y, v && (f = p * v / l, u = o.x + o.w - f));
+			} else if (t.type === "ne") {
+				if (f = Math.max(c, Math.min(1 - o.x, o.w + i)), v) p = f * l / v, d = o.y + o.h - p, d < 0 && (d = 0, p = o.y + o.h, f = p * v / l);
+				else {
+					let e = o.y + o.h - c;
+					d = Math.max(0, Math.min(e, o.y + a)), p = o.y + o.h - d;
+				}
+			} else if (t.type === "nw") {
+				let e = o.x + o.w - c;
+				if (u = Math.max(0, Math.min(e, o.x + i)), f = o.x + o.w - u, v) p = f * l / v, d = o.y + o.h - p, d < 0 && (d = 0, p = o.y + o.h, f = p * v / l, u = o.x + o.w - f);
+				else {
+					let e = o.y + o.h - c;
+					d = Math.max(0, Math.min(e, o.y + a)), p = o.y + o.h - d;
+				}
+			}
+			T({
+				x: Math.max(0, u),
+				y: Math.max(0, d),
+				w: Math.max(c, Math.min(1 - Math.max(0, u), f)),
+				h: Math.max(c, Math.min(1 - Math.max(0, d), p))
+			});
+		}, t = () => {
+			D.current = null;
+		};
+		return window.addEventListener("pointermove", e), window.addEventListener("pointerup", t), () => {
+			window.removeEventListener("pointermove", e), window.removeEventListener("pointerup", t);
+		};
+	}, [v, E]);
+	let ne = (e, t) => {
+		t.preventDefault(), t.stopPropagation(), D.current = {
+			type: e,
+			startX: t.clientX,
+			startY: t.clientY,
+			startCrop: { ...w }
+		};
+	}, re = () => {
+		p(0), h(!1), _(!1), y(null), T({
+			x: .05,
+			y: .05,
+			w: .9,
+			h: .9
+		});
+	}, ie = Math.max(1, Math.round(E.width * w.w)), O = Math.max(1, Math.round(E.height * w.h));
+	return /* @__PURE__ */ z("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Crop and transform image",
+		onClick: t,
+		children: /* @__PURE__ */ z("div", {
+			className: "flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-2xl dark:border-[#232B3D] dark:bg-[#121723]",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ z("div", {
+					className: "flex items-center justify-between border-b border-[#E4E7EC] px-5 py-3.5 dark:border-[#232B3D]",
+					children: [/* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("h3", {
+						className: "text-base font-semibold text-slate-900 dark:text-slate-100",
+						children: "Crop & Transform Image"
+					}, void 0, !1, {
+						fileName: H,
+						lineNumber: 341,
+						columnNumber: 13
+					}, void 0), /* @__PURE__ */ z("p", {
+						className: "text-xs text-slate-500 dark:text-slate-400",
+						children: "Drag corners to crop, lock an aspect ratio, or rotate and flip before saving."
+					}, void 0, !1, {
+						fileName: H,
+						lineNumber: 344,
+						columnNumber: 13
+					}, void 0)] }, void 0, !0, {
+						fileName: H,
+						lineNumber: 340,
+						columnNumber: 11
+					}, void 0), /* @__PURE__ */ z("button", {
+						type: "button",
+						onClick: t,
+						className: "flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
+						"aria-label": "Close crop studio",
+						children: /* @__PURE__ */ z(mt, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: H,
+							lineNumber: 354,
+							columnNumber: 13
+						}, void 0)
+					}, void 0, !1, {
+						fileName: H,
+						lineNumber: 348,
+						columnNumber: 11
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: H,
+					lineNumber: 339,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "flex flex-1 items-center justify-center overflow-auto bg-[#0F131C] p-6",
+					children: u ? /* @__PURE__ */ z("div", {
+						className: "max-w-md rounded-xl border border-amber-500/30 bg-amber-950/40 p-5 text-center text-sm text-amber-200",
+						children: u
+					}, void 0, !1, {
+						fileName: H,
+						lineNumber: 361,
+						columnNumber: 13
+					}, void 0) : /* @__PURE__ */ z("div", {
+						ref: s,
+						className: "relative inline-block select-none touch-none leading-none",
+						children: [
+							/* @__PURE__ */ z("canvas", {
+								ref: i,
+								className: "block max-h-[54vh] max-w-full rounded"
+							}, void 0, !1, {
+								fileName: H,
+								lineNumber: 369,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "pointer-events-none absolute inset-x-0 top-0 bg-black/55",
+								style: { height: `${w.y * 100}%` }
+							}, void 0, !1, {
+								fileName: H,
+								lineNumber: 375,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "pointer-events-none absolute inset-x-0 bottom-0 bg-black/55",
+								style: { height: `${(1 - w.y - w.h) * 100}%` }
+							}, void 0, !1, {
+								fileName: H,
+								lineNumber: 379,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "pointer-events-none absolute left-0 bg-black/55",
+								style: {
+									top: `${w.y * 100}%`,
+									height: `${w.h * 100}%`,
+									width: `${w.x * 100}%`
+								}
+							}, void 0, !1, {
+								fileName: H,
+								lineNumber: 383,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "pointer-events-none absolute right-0 bg-black/55",
+								style: {
+									top: `${w.y * 100}%`,
+									height: `${w.h * 100}%`,
+									width: `${(1 - w.x - w.w) * 100}%`
+								}
+							}, void 0, !1, {
+								fileName: H,
+								lineNumber: 391,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								onPointerDown: (e) => ne("move", e),
+								className: "absolute cursor-move border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.4)]",
+								style: {
+									left: `${w.x * 100}%`,
+									top: `${w.y * 100}%`,
+									width: `${w.w * 100}%`,
+									height: `${w.h * 100}%`
+								},
+								children: [/* @__PURE__ */ z("div", {
+									className: "pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3",
+									children: [
+										/* @__PURE__ */ z("div", { className: "border-r border-b border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 413,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-r border-b border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 414,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-b border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 415,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-r border-b border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 416,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-r border-b border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 417,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-b border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 418,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-r border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 419,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", { className: "border-r border-white/30" }, void 0, !1, {
+											fileName: H,
+											lineNumber: 420,
+											columnNumber: 19
+										}, void 0),
+										/* @__PURE__ */ z("div", {}, void 0, !1, {
+											fileName: H,
+											lineNumber: 421,
+											columnNumber: 19
+										}, void 0)
+									]
+								}, void 0, !0, {
+									fileName: H,
+									lineNumber: 412,
+									columnNumber: 17
+								}, void 0), [
+									"nw",
+									"ne",
+									"sw",
+									"se"
+								].map((e) => /* @__PURE__ */ z("div", {
+									onPointerDown: (t) => ne(e, t),
+									className: `absolute h-4 w-4 rounded-sm border border-slate-900 bg-white shadow ${e === "nw" ? "-top-2 -left-2 cursor-nwse-resize" : e === "ne" ? "-top-2 -right-2 cursor-nesw-resize" : e === "sw" ? "-bottom-2 -left-2 cursor-nesw-resize" : "-bottom-2 -right-2 cursor-nwse-resize"}`
+								}, e, !1, {
+									fileName: H,
+									lineNumber: 435,
+									columnNumber: 21
+								}, void 0))]
+							}, void 0, !0, {
+								fileName: H,
+								lineNumber: 401,
+								columnNumber: 15
+							}, void 0)
+						]
+					}, void 0, !0, {
+						fileName: H,
+						lineNumber: 365,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: H,
+					lineNumber: 359,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E7EC] bg-white px-5 py-3.5 dark:border-[#232B3D] dark:bg-[#121723]",
+					children: [/* @__PURE__ */ z("div", {
+						className: "flex flex-wrap items-center gap-3",
+						children: [/* @__PURE__ */ z("div", {
+							className: "flex items-center gap-1 rounded-lg bg-[#F1F3F7] p-1 dark:bg-[#171E2E]",
+							children: Pt.map((e) => {
+								let t = v === e.ratio;
+								return /* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => te(e.ratio),
+									className: `rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${t ? "bg-white text-slate-900 shadow-xs dark:bg-[#232B3D] dark:text-white" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"}`,
+									children: e.label
+								}, e.label, !1, {
+									fileName: H,
+									lineNumber: 455,
+									columnNumber: 19
+								}, void 0);
+							})
+						}, void 0, !1, {
+							fileName: H,
+							lineNumber: 451,
+							columnNumber: 13
+						}, void 0), /* @__PURE__ */ z("div", {
+							className: "flex items-center gap-1",
+							children: [
+								/* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => p((e) => (e + 270) % 360),
+									title: "Rotate 90° left",
+									className: "flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800",
+									children: /* @__PURE__ */ z(Ye, { className: "h-4 w-4" }, void 0, !1, {
+										fileName: H,
+										lineNumber: 479,
+										columnNumber: 17
+									}, void 0)
+								}, void 0, !1, {
+									fileName: H,
+									lineNumber: 473,
+									columnNumber: 15
+								}, void 0),
+								/* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => p((e) => (e + 90) % 360),
+									title: "Rotate 90° right",
+									className: "flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800",
+									children: /* @__PURE__ */ z(Xe, { className: "h-4 w-4" }, void 0, !1, {
+										fileName: H,
+										lineNumber: 487,
+										columnNumber: 17
+									}, void 0)
+								}, void 0, !1, {
+									fileName: H,
+									lineNumber: 481,
+									columnNumber: 15
+								}, void 0),
+								/* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => h((e) => !e),
+									title: "Flip horizontal",
+									className: `flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${m ? "border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400" : "border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800"}`,
+									children: /* @__PURE__ */ z(xe, { className: "h-4 w-4" }, void 0, !1, {
+										fileName: H,
+										lineNumber: 499,
+										columnNumber: 17
+									}, void 0)
+								}, void 0, !1, {
+									fileName: H,
+									lineNumber: 489,
+									columnNumber: 15
+								}, void 0),
+								/* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => _((e) => !e),
+									title: "Flip vertical",
+									className: `flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${g ? "border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400" : "border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800"}`,
+									children: /* @__PURE__ */ z(Se, { className: "h-4 w-4" }, void 0, !1, {
+										fileName: H,
+										lineNumber: 511,
+										columnNumber: 17
+									}, void 0)
+								}, void 0, !1, {
+									fileName: H,
+									lineNumber: 501,
+									columnNumber: 15
+								}, void 0),
+								/* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: re,
+									title: "Reset crop",
+									className: "flex h-8 items-center gap-1 rounded-lg border border-[#E4E7EC] px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-300 dark:hover:bg-slate-800",
+									children: [/* @__PURE__ */ z(Ke, { className: "h-3.5 w-3.5" }, void 0, !1, {
+										fileName: H,
+										lineNumber: 519,
+										columnNumber: 17
+									}, void 0), "Reset"]
+								}, void 0, !0, {
+									fileName: H,
+									lineNumber: 513,
+									columnNumber: 15
+								}, void 0)
+							]
+						}, void 0, !0, {
+							fileName: H,
+							lineNumber: 472,
+							columnNumber: 13
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: H,
+						lineNumber: 449,
+						columnNumber: 11
+					}, void 0), /* @__PURE__ */ z("div", {
+						className: "flex items-center gap-3",
+						children: [
+							E.width > 0 && /* @__PURE__ */ z("span", {
+								className: "font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400",
+								children: [
+									ie,
+									" × ",
+									O,
+									" px"
+								]
+							}, void 0, !0, {
+								fileName: H,
+								lineNumber: 527,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("select", {
+								value: b,
+								onChange: (e) => x(e.target.value),
+								className: "h-8 rounded-lg border border-[#E4E7EC] bg-white px-2 text-xs text-slate-700 outline-none dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-200",
+								"aria-label": "Output format",
+								children: [/* @__PURE__ */ z("option", {
+									value: "image/jpeg",
+									children: "JPEG"
+								}, void 0, !1, {
+									fileName: H,
+									lineNumber: 537,
+									columnNumber: 15
+								}, void 0), /* @__PURE__ */ z("option", {
+									value: "image/png",
+									children: "PNG"
+								}, void 0, !1, {
+									fileName: H,
+									lineNumber: 538,
+									columnNumber: 15
+								}, void 0)]
+							}, void 0, !0, {
+								fileName: H,
+								lineNumber: 531,
+								columnNumber: 13
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: t,
+								className: "h-9 rounded-lg border border-[#E4E7EC] px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800",
+								children: "Cancel"
+							}, void 0, !1, {
+								fileName: H,
+								lineNumber: 540,
+								columnNumber: 13
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								disabled: !!u || S || !c,
+								onClick: async () => {
+									if (c) {
+										C(!0);
+										try {
+											let e = f % 180 != 0, n = e ? c.naturalHeight : c.naturalWidth, i = e ? c.naturalWidth : c.naturalHeight, a = document.createElement("canvas");
+											a.width = n, a.height = i;
+											let o = a.getContext("2d");
+											if (!o) throw Error("Canvas unavailable");
+											o.save(), o.translate(n / 2, i / 2), o.rotate(f * Math.PI / 180), o.scale(m ? -1 : 1, g ? -1 : 1), o.drawImage(c, -c.naturalWidth / 2, -c.naturalHeight / 2), o.restore();
+											let s = Math.round(w.x * n), l = Math.round(w.y * i), u = Math.max(1, Math.round(w.w * n)), d = Math.max(1, Math.round(w.h * i)), p = document.createElement("canvas");
+											p.width = u, p.height = d;
+											let h = p.getContext("2d");
+											if (!h) throw Error("Canvas unavailable");
+											h.drawImage(a, s, l, u, d, 0, 0, u, d);
+											let _ = await new Promise((e, t) => {
+												p.toBlob((n) => n ? e(n) : t(/* @__PURE__ */ Error("Failed to export cropped image")), b, .92);
+											}), v = b === "image/png" ? "png" : "jpg";
+											await r(new File([_], `cropped-image-${Date.now()}.${v}`, { type: b })), t();
+										} catch (e) {
+											d(e instanceof Error ? e.message : "Unable to export cropped pixels from this image.");
+										} finally {
+											C(!1);
+										}
+									}
+								},
+								className: "flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap",
+								children: [/* @__PURE__ */ z(M, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: H,
+									lineNumber: 553,
+									columnNumber: 15
+								}, void 0), S ? "Applying..." : "Apply Crop"]
+							}, void 0, !0, {
+								fileName: H,
+								lineNumber: 547,
+								columnNumber: 13
+							}, void 0)
+						]
+					}, void 0, !0, {
+						fileName: H,
+						lineNumber: 525,
+						columnNumber: 11
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: H,
+					lineNumber: 448,
+					columnNumber: 9
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: H,
+			lineNumber: 334,
+			columnNumber: 7
+		}, void 0)
+	}, void 0, !1, {
+		fileName: H,
+		lineNumber: 327,
+		columnNumber: 5
+	}, void 0);
+}, U = "/app/applet/src/components/editor/components/DynamicImageView.tsx", It = {
+	none: "rounded-none",
+	sm: "rounded-md",
+	md: "rounded-xl",
+	lg: "rounded-2xl"
+}, Lt = [
+	"25%",
+	"50%",
+	"75%",
+	"100%"
+];
+async function Rt(e) {
+	return new Promise((t, n) => {
+		let r = new FileReader();
+		r.onload = () => t(String(r.result || "")), r.onerror = () => n(/* @__PURE__ */ Error("Failed to read image file")), r.readAsDataURL(e);
+	});
+}
+var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i, extension: s }) => {
+	let c = e.attrs, u = a(null), d = a(null), [f, p] = o(!1), [m, h] = o(null), [g, _] = o(null), [v, y] = o(!1), [b, x] = o(!1), [S, C] = o(!1), [w, T] = o(c.alt || ""), [E, ee] = o(c.href || ""), [D, te] = o(null), [ne, re] = o(!1), [ie, O] = o(!1), k = r.isEditable, ae = c.align === "full" ? "100%" : m || c.width || "85%", oe = async (e) => {
+		re(!0);
+		try {
+			let n = s.options?.onImageUpload, r = n ? await n(e) : await Rt(e);
+			O(!1), t({ src: r }), s.options?.onNotify?.("Image updated successfully", "success");
+		} catch (e) {
+			s.options?.onNotify?.(e instanceof Error ? e.message : "Image upload failed", "error");
+		} finally {
+			re(!1);
+		}
+	}, A = (e, n) => {
+		if (!k) return;
+		n.preventDefault(), n.stopPropagation();
+		let i = u.current, a = r.view.dom;
+		if (!i || !a) return;
+		let o = n.clientX, s = i.getBoundingClientRect().width, l = Math.max(240, a.clientWidth - 48);
+		p(!0), _(Math.round(s));
+		let d = (t) => {
+			let n = e === "right" ? t.clientX - o : o - t.clientX, r = Math.max(120, Math.min(l, s + n)), i = Math.max(15, Math.min(100, Math.round(r / l * 100)));
+			_(Math.round(r)), h(`${i}%`);
+		}, f = (n) => {
+			window.removeEventListener("pointermove", d), window.removeEventListener("pointerup", f);
+			let r = e === "right" ? n.clientX - o : o - n.clientX, i = Math.max(120, Math.min(l, s + r)), a = Math.max(15, Math.min(100, Math.round(i / l * 100)));
+			p(!1), h(null), _(null), t({
+				width: `${a}%`,
+				align: c.align === "full" ? "center" : c.align
+			});
+		};
+		window.addEventListener("pointermove", d), window.addEventListener("pointerup", f);
+	}, le = (e) => {
+		t({
+			align: e,
+			width: e === "full" ? "100%" : c.width === "100%" && (e === "left" || e === "right") ? "48%" : c.width
+		});
+	}, ue = () => {
+		let e = [
+			"none",
+			"sm",
+			"md",
+			"lg"
+		];
+		t({ radius: e[(e.indexOf(c.radius || "md") + 1) % e.length] });
+	}, de = (e) => {
+		if (e.preventDefault(), te(null), E.trim()) {
+			let e = B(E);
+			if (!e) {
+				te("Enter a valid http:// or https:// URL");
+				return;
+			}
+			t({
+				alt: w.trim(),
+				href: e
+			});
+		} else t({
+			alt: w.trim(),
+			href: ""
+		});
+		C(!1);
+	}, fe = c.align === "left" ? "float-left mr-6 mb-4 mt-1" : c.align === "right" ? "float-right ml-6 mb-4 mt-1" : c.align === "full" ? "mx-0 my-5 clear-both" : "mx-auto my-5 clear-both";
+	return /* @__PURE__ */ z(R, { children: [
+		/* @__PURE__ */ z(l, {
+			as: "figure",
+			"data-type": "dynamic-image",
+			"data-align": c.align,
+			className: `group relative select-none ${fe}`,
+			style: {
+				width: ae,
+				maxWidth: "100%"
+			},
+			children: [/* @__PURE__ */ z("div", {
+				ref: u,
+				className: `relative transition-shadow ${n && k ? "ring-2 ring-[#2563EB] ring-offset-2 ring-offset-white dark:ring-offset-[#121723]" : ""} ${It[c.radius || "md"]}`,
+				children: [
+					n && k && /* @__PURE__ */ z("div", {
+						contentEditable: !1,
+						className: "no-print absolute -top-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-lg backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95",
+						onMouseDown: (e) => e.stopPropagation(),
+						children: [
+							[
+								{
+									id: "left",
+									icon: ce,
+									label: "Float left"
+								},
+								{
+									id: "center",
+									icon: se,
+									label: "Center block"
+								},
+								{
+									id: "right",
+									icon: j,
+									label: "Float right"
+								},
+								{
+									id: "full",
+									icon: Ie,
+									label: "Full width"
+								}
+							].map((e) => {
+								let t = e.icon, n = c.align === e.id;
+								return /* @__PURE__ */ z("button", {
+									type: "button",
+									title: e.label,
+									onClick: () => le(e.id),
+									className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${n ? "bg-[#2563EB] text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"}`,
+									children: /* @__PURE__ */ z(t, { className: "h-3.5 w-3.5" }, void 0, !1, {
+										fileName: U,
+										lineNumber: 217,
+										columnNumber: 21
+									}, void 0)
+								}, e.id, !1, {
+									fileName: U,
+									lineNumber: 206,
+									columnNumber: 19
+								}, void 0);
+							}),
+							/* @__PURE__ */ z("div", { className: "mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
+								fileName: U,
+								lineNumber: 222,
+								columnNumber: 15
+							}, void 0),
+							Lt.map((e) => {
+								let n = c.width === e && c.align !== "full";
+								return /* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => t({
+										width: e,
+										align: c.align === "full" ? "center" : c.align
+									}),
+									className: `h-7 rounded-lg px-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors ${n ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
+									children: e
+								}, e, !1, {
+									fileName: U,
+									lineNumber: 228,
+									columnNumber: 19
+								}, void 0);
+							}),
+							/* @__PURE__ */ z("div", { className: "mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
+								fileName: U,
+								lineNumber: 248,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: "Crop, rotate & flip",
+								onClick: () => y(!0),
+								className: "flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+								children: [/* @__PURE__ */ z(be, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 257,
+									columnNumber: 17
+								}, void 0), "Crop"]
+							}, void 0, !0, {
+								fileName: U,
+								lineNumber: 251,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: `Corner radius: ${c.radius || "md"}`,
+								onClick: ue,
+								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+								children: /* @__PURE__ */ z(nt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 268,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 262,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: "Toggle subtle frame border",
+								onClick: () => t({ border: !c.border }),
+								className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${c.border ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
+								children: /* @__PURE__ */ z(Ce, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 282,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 272,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: "Edit alt text & image link",
+								onClick: () => {
+									T(c.alt || ""), ee(c.href || ""), te(null), C((e) => !e);
+								},
+								className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${S || c.href ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
+								children: /* @__PURE__ */ z(Ne, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 301,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 286,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: "Inspect fullscreen",
+								onClick: () => x(!0),
+								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+								children: /* @__PURE__ */ z(P, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 311,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 305,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: "Replace image file",
+								onClick: () => d.current?.click(),
+								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+								children: /* @__PURE__ */ z(ft, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 321,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 315,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								title: "Delete image",
+								onClick: i,
+								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/20 dark:hover:text-red-400",
+								children: /* @__PURE__ */ z(ct, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 331,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 325,
+								columnNumber: 15
+							}, void 0)
+						]
+					}, void 0, !0, {
+						fileName: U,
+						lineNumber: 189,
+						columnNumber: 13
+					}, void 0),
+					S && n && k && /* @__PURE__ */ z("form", {
+						contentEditable: !1,
+						onSubmit: de,
+						onMouseDown: (e) => e.stopPropagation(),
+						className: "no-print absolute top-2 left-1/2 z-30 w-72 -translate-x-1/2 rounded-xl border border-[#E4E7EC] bg-white p-3.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: [/* @__PURE__ */ z("div", {
+							className: "mb-2.5 flex items-center justify-between",
+							children: [/* @__PURE__ */ z("span", {
+								className: "text-xs font-semibold text-slate-900 dark:text-slate-100",
+								children: "Image Metadata & Link"
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 345,
+								columnNumber: 17
+							}, void 0), /* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => C(!1),
+								className: "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200",
+								children: /* @__PURE__ */ z(mt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: U,
+									lineNumber: 353,
+									columnNumber: 19
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 348,
+								columnNumber: 17
+							}, void 0)]
+						}, void 0, !0, {
+							fileName: U,
+							lineNumber: 344,
+							columnNumber: 15
+						}, void 0), /* @__PURE__ */ z("div", {
+							className: "space-y-2.5",
+							children: [
+								/* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+									className: "mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400",
+									children: "Alt text (accessibility & SEO)"
+								}, void 0, !1, {
+									fileName: U,
+									lineNumber: 358,
+									columnNumber: 19
+								}, void 0), /* @__PURE__ */ z("input", {
+									type: "text",
+									value: w,
+									onChange: (e) => T(e.target.value),
+									placeholder: "Describe this image...",
+									className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
+								}, void 0, !1, {
+									fileName: U,
+									lineNumber: 361,
+									columnNumber: 19
+								}, void 0)] }, void 0, !0, {
+									fileName: U,
+									lineNumber: 357,
+									columnNumber: 17
+								}, void 0),
+								/* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+									className: "mb-1 block text-[11px] font-medium text-slate-600 dark:text-slate-400",
+									children: "Click-through URL (optional)"
+								}, void 0, !1, {
+									fileName: U,
+									lineNumber: 370,
+									columnNumber: 19
+								}, void 0), /* @__PURE__ */ z("input", {
+									type: "text",
+									value: E,
+									onChange: (e) => ee(e.target.value),
+									placeholder: "https://example.com",
+									className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
+								}, void 0, !1, {
+									fileName: U,
+									lineNumber: 373,
+									columnNumber: 19
+								}, void 0)] }, void 0, !0, {
+									fileName: U,
+									lineNumber: 369,
+									columnNumber: 17
+								}, void 0),
+								D && /* @__PURE__ */ z("p", {
+									className: "text-[11px] text-red-500",
+									children: D
+								}, void 0, !1, {
+									fileName: U,
+									lineNumber: 381,
+									columnNumber: 31
+								}, void 0),
+								/* @__PURE__ */ z("div", {
+									className: "flex justify-end gap-2 pt-1",
+									children: [/* @__PURE__ */ z("button", {
+										type: "button",
+										onClick: () => C(!1),
+										className: "rounded-lg px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+										children: "Cancel"
+									}, void 0, !1, {
+										fileName: U,
+										lineNumber: 383,
+										columnNumber: 19
+									}, void 0), /* @__PURE__ */ z("button", {
+										type: "submit",
+										className: "flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700",
+										children: [/* @__PURE__ */ z(M, { className: "h-3 w-3" }, void 0, !1, {
+											fileName: U,
+											lineNumber: 394,
+											columnNumber: 21
+										}, void 0), "Save"]
+									}, void 0, !0, {
+										fileName: U,
+										lineNumber: 390,
+										columnNumber: 19
+									}, void 0)]
+								}, void 0, !0, {
+									fileName: U,
+									lineNumber: 382,
+									columnNumber: 17
+								}, void 0)
+							]
+						}, void 0, !0, {
+							fileName: U,
+							lineNumber: 356,
+							columnNumber: 15
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: U,
+						lineNumber: 338,
+						columnNumber: 13
+					}, void 0),
+					/* @__PURE__ */ z("input", {
+						ref: d,
+						type: "file",
+						accept: "image/*",
+						className: "hidden",
+						onChange: (e) => {
+							let t = e.target.files?.[0];
+							t && oe(t), e.target.value = "";
+						}
+					}, void 0, !1, {
+						fileName: U,
+						lineNumber: 403,
+						columnNumber: 11
+					}, void 0),
+					/* @__PURE__ */ z("div", {
+						className: `relative overflow-hidden ${It[c.radius || "md"]} ${c.border ? "border border-[#CBD2DF] bg-white p-1.5 dark:border-[#33415C] dark:bg-[#171E2E]" : ""}`,
+						children: [
+							ie || !c.src ? /* @__PURE__ */ z("div", {
+								className: "flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-lg bg-[#F1F3F7] p-6 text-center dark:bg-[#171E2E]",
+								children: [
+									/* @__PURE__ */ z(De, { className: "h-7 w-7 text-slate-400" }, void 0, !1, {
+										fileName: U,
+										lineNumber: 425,
+										columnNumber: 17
+									}, void 0),
+									/* @__PURE__ */ z("p", {
+										className: "text-sm font-medium text-slate-700 dark:text-slate-200",
+										children: c.alt || "Image unavailable"
+									}, void 0, !1, {
+										fileName: U,
+										lineNumber: 426,
+										columnNumber: 17
+									}, void 0),
+									k && /* @__PURE__ */ z("button", {
+										type: "button",
+										onClick: () => d.current?.click(),
+										className: "mt-1 rounded-lg border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-200",
+										children: "Replace Image"
+									}, void 0, !1, {
+										fileName: U,
+										lineNumber: 430,
+										columnNumber: 19
+									}, void 0)
+								]
+							}, void 0, !0, {
+								fileName: U,
+								lineNumber: 424,
+								columnNumber: 15
+							}, void 0) : /* @__PURE__ */ z("img", {
+								src: c.src,
+								alt: c.alt || c.caption || "Inserted document image",
+								title: c.title || void 0,
+								referrerPolicy: "no-referrer",
+								onError: () => O(!0),
+								onDoubleClick: () => x(!0),
+								className: `block h-auto w-full object-cover ${It[c.radius || "md"]}`,
+								draggable: !1
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 440,
+								columnNumber: 15
+							}, void 0),
+							ne && /* @__PURE__ */ z("div", {
+								className: "absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[1px]",
+								children: /* @__PURE__ */ z("div", {
+									className: "rounded-lg bg-slate-900/90 px-3.5 py-2 text-xs font-medium text-white shadow",
+									children: "Uploading image..."
+								}, void 0, !1, {
+									fileName: U,
+									lineNumber: 455,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: U,
+								lineNumber: 454,
+								columnNumber: 15
+							}, void 0),
+							f && /* @__PURE__ */ z("div", {
+								className: "pointer-events-none absolute right-2.5 bottom-2.5 rounded-md bg-slate-900/85 px-2 py-1 font-mono text-[11px] font-medium tabular-nums text-white shadow",
+								children: [
+									m || c.width,
+									" · ",
+									g,
+									"px"
+								]
+							}, void 0, !0, {
+								fileName: U,
+								lineNumber: 463,
+								columnNumber: 15
+							}, void 0)
+						]
+					}, void 0, !0, {
+						fileName: U,
+						lineNumber: 416,
+						columnNumber: 11
+					}, void 0),
+					k && /* @__PURE__ */ z(R, { children: [
+						/* @__PURE__ */ z("div", {
+							contentEditable: !1,
+							onPointerDown: (e) => A("left", e),
+							title: "Drag to resize",
+							className: `no-print absolute top-1/2 left-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${n || f ? "opacity-100" : "opacity-0 group-hover:opacity-80"}`
+						}, void 0, !1, {
+							fileName: U,
+							lineNumber: 472,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("div", {
+							contentEditable: !1,
+							onPointerDown: (e) => A("right", e),
+							title: "Drag to resize",
+							className: `no-print absolute top-1/2 right-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${n || f ? "opacity-100" : "opacity-0 group-hover:opacity-80"}`
+						}, void 0, !1, {
+							fileName: U,
+							lineNumber: 480,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("div", {
+							contentEditable: !1,
+							onPointerDown: (e) => A("right", e),
+							title: "Drag corner to resize",
+							className: `no-print absolute right-1.5 bottom-1.5 z-20 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border-2 border-white bg-[#2563EB] shadow transition-opacity ${n || f ? "opacity-100" : "opacity-0 group-hover:opacity-90"}`
+						}, void 0, !1, {
+							fileName: U,
+							lineNumber: 488,
+							columnNumber: 15
+						}, void 0)
+					] }, void 0, !0, {
+						fileName: U,
+						lineNumber: 471,
+						columnNumber: 13
+					}, void 0)
+				]
+			}, void 0, !0, {
+				fileName: U,
+				lineNumber: 179,
+				columnNumber: 9
+			}, void 0), (k || c.caption) && /* @__PURE__ */ z("figcaption", {
+				contentEditable: !1,
+				className: "mt-2",
+				children: k ? /* @__PURE__ */ z("input", {
+					type: "text",
+					value: c.caption || "",
+					onChange: (e) => t({ caption: e.target.value }),
+					placeholder: "Add a caption...",
+					className: "w-full bg-transparent text-center text-xs text-slate-500 outline-none placeholder:text-slate-400/70 focus:text-slate-800 dark:text-slate-400 dark:focus:text-slate-200"
+				}, void 0, !1, {
+					fileName: U,
+					lineNumber: 504,
+					columnNumber: 15
+				}, void 0) : /* @__PURE__ */ z("span", {
+					className: "block text-center text-xs text-slate-500 dark:text-slate-400",
+					children: c.caption
+				}, void 0, !1, {
+					fileName: U,
+					lineNumber: 512,
+					columnNumber: 15
+				}, void 0)
+			}, void 0, !1, {
+				fileName: U,
+				lineNumber: 502,
+				columnNumber: 11
+			}, void 0)]
+		}, void 0, !0, {
+			fileName: U,
+			lineNumber: 172,
+			columnNumber: 7
+		}, void 0),
+		v && c.src && /* @__PURE__ */ z(Ft, {
+			src: c.src,
+			onClose: () => y(!1),
+			onApply: oe
+		}, void 0, !1, {
+			fileName: U,
+			lineNumber: 522,
+			columnNumber: 9
+		}, void 0),
+		b && c.src && /* @__PURE__ */ z("div", {
+			className: "fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/88 p-6 backdrop-blur-xs",
+			onClick: () => x(!1),
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-label": "Image preview",
+			children: [
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => x(!1),
+					className: "absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20",
+					"aria-label": "Close preview",
+					children: /* @__PURE__ */ z(mt, { className: "h-5 w-5" }, void 0, !1, {
+						fileName: U,
+						lineNumber: 544,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: U,
+					lineNumber: 538,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("img", {
+					src: c.src,
+					alt: c.alt || c.caption || "Preview",
+					referrerPolicy: "no-referrer",
+					className: "max-h-[82vh] max-w-[90vw] rounded-xl object-contain shadow-2xl",
+					onClick: (e) => e.stopPropagation()
+				}, void 0, !1, {
+					fileName: U,
+					lineNumber: 546,
+					columnNumber: 11
+				}, void 0),
+				c.caption && /* @__PURE__ */ z("p", {
+					className: "mt-4 max-w-2xl text-center text-sm text-slate-200",
+					children: c.caption
+				}, void 0, !1, {
+					fileName: U,
+					lineNumber: 554,
+					columnNumber: 13
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: U,
+			lineNumber: 531,
+			columnNumber: 9
+		}, void 0)
+	] }, void 0, !0, {
+		fileName: U,
+		lineNumber: 171,
+		columnNumber: 5
+	}, void 0);
+}, Bt = gt.create({
+	name: "dynamicImage",
+	group: "block",
+	atom: !0,
+	draggable: !0,
+	selectable: !0,
+	addOptions() {
+		return {
+			onImageUpload: void 0,
+			onNotify: void 0
+		};
+	},
+	addAttributes() {
+		return {
+			src: {
+				default: "",
+				parseHTML: (e) => V((e.tagName === "IMG" ? e : e.querySelector("img"))?.getAttribute("src") || "") || ""
+			},
+			alt: {
+				default: "",
+				parseHTML: (e) => (e.tagName === "IMG" ? e : e.querySelector("img"))?.getAttribute("alt") || ""
+			},
+			title: {
+				default: "",
+				parseHTML: (e) => (e.tagName === "IMG" ? e : e.querySelector("img"))?.getAttribute("title") || ""
+			},
+			caption: {
+				default: "",
+				parseHTML: (e) => e.tagName === "FIGURE" ? e.querySelector("figcaption")?.textContent?.trim() || e.getAttribute("data-caption") || "" : e.getAttribute("data-caption") || ""
+			},
+			width: {
+				default: "100%",
+				parseHTML: (e) => e.getAttribute("data-width") || e.style?.width || "100%"
+			},
+			align: {
+				default: "center",
+				parseHTML: (e) => e.getAttribute("data-align") || "center"
+			},
+			radius: {
+				default: "md",
+				parseHTML: (e) => e.getAttribute("data-radius") || "md"
+			},
+			border: {
+				default: !1,
+				parseHTML: (e) => e.getAttribute("data-border") === "true"
+			},
+			href: {
+				default: "",
+				parseHTML: (e) => B(e.querySelector("a")?.getAttribute("href") || "") || ""
+			}
+		};
+	},
+	parseHTML() {
+		return [{ tag: "figure[data-type=\"dynamic-image\"]" }, {
+			tag: "img[src]",
+			getAttrs: (e) => {
+				let t = e;
+				if (t.closest("figure[data-type=\"dynamic-image\"]")) return !1;
+				let n = V(t.getAttribute("src") || "");
+				return n ? {
+					src: n,
+					alt: t.getAttribute("alt") || "",
+					title: t.getAttribute("title") || ""
+				} : !1;
+			}
+		}];
+	},
+	renderHTML({ node: e }) {
+		let t = e.attrs, n = V(t.src) || "", r = t.href ? B(t.href) : null, i = [`border-radius: ${{
+			none: "0px",
+			sm: "6px",
+			md: "12px",
+			lg: "20px"
+		}[t.radius] || "12px"}`, t.border ? "border: 1px solid #CBD2DF; padding: 4px; background: #FFFFFF" : ""].filter(Boolean).join("; "), a = ["img", {
+			src: n,
+			alt: t.alt || t.caption || "Document image",
+			title: t.title || void 0,
+			referrerpolicy: "no-referrer",
+			style: i
+		}], o = [r ? [
+			"a",
+			{
+				href: r,
+				target: "_blank",
+				rel: "noopener noreferrer"
+			},
+			a
+		] : a];
+		return t.caption && t.caption.trim() && o.push([
+			"figcaption",
+			{},
+			t.caption.trim()
+		]), [
+			"figure",
+			_t({
+				"data-type": "dynamic-image",
+				"data-align": t.align || "center",
+				"data-width": t.width || "100%",
+				"data-radius": t.radius || "md",
+				"data-border": String(!!t.border),
+				"data-caption": t.caption || "",
+				style: t.align === "full" ? "width: 100%" : `width: ${t.width || "100%"}`
+			}),
+			...o
+		];
+	},
+	addNodeView() {
+		return u(zt);
+	},
+	addCommands() {
+		return { insertDynamicImage: (e) => ({ commands: t }) => {
+			let n = V(e.src);
+			return n ? t.insertContent({
+				type: this.name,
+				attrs: {
+					src: n,
+					alt: e.alt || "",
+					title: e.title || "",
+					caption: e.caption || "",
+					width: e.width || "85%",
+					align: e.align || "center",
+					radius: e.radius || "md",
+					border: e.border ?? !1,
+					href: e.href && B(e.href) || ""
+				}
+			}) : !1;
+		} };
+	}
+}), W = "/app/applet/src/components/editor/extensions/CustomBlocks.tsx", Vt = {
+	info: {
+		label: "Info",
+		icon: Ae,
+		color: "text-blue-600 dark:text-blue-400"
+	},
+	tip: {
+		label: "Tip",
+		icon: Me,
+		color: "text-emerald-600 dark:text-emerald-400"
+	},
+	warning: {
+		label: "Warning",
+		icon: oe,
+		color: "text-amber-600 dark:text-amber-400"
+	},
+	note: {
+		label: "Note",
+		icon: rt,
+		color: "text-slate-600 dark:text-slate-300"
+	}
+}, Ht = ({ node: e, updateAttributes: t, editor: n, deleteNode: r }) => {
+	let i = e.attrs.variant || "info", a = Vt[i] || Vt.info, o = a.icon, s = [
+		"info",
+		"tip",
+		"warning",
+		"note"
+	];
+	return /* @__PURE__ */ z(l, {
+		as: "div",
+		"data-type": "callout",
+		"data-variant": i,
+		className: "group relative my-4 rounded-xl border px-4 py-3.5 transition-colors",
+		children: /* @__PURE__ */ z("div", {
+			className: "flex items-start gap-3",
+			children: [
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					contentEditable: !1,
+					disabled: !n.isEditable,
+					onClick: () => {
+						t({ variant: s[(s.indexOf(i) + 1) % s.length] });
+					},
+					title: n.isEditable ? `Callout: ${a.label} (click to switch style)` : a.label,
+					className: `mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-black/5 bg-white/80 dark:border-white/10 dark:bg-slate-900/70 ${a.color} ${n.isEditable ? "cursor-pointer hover:scale-105 transition-transform" : "cursor-default"}`,
+					children: /* @__PURE__ */ z(o, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: W,
+						lineNumber: 99,
+						columnNumber: 11
+					}, void 0)
+				}, void 0, !1, {
+					fileName: W,
+					lineNumber: 89,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "min-w-0 flex-1",
+					children: /* @__PURE__ */ z(c, { className: "outline-none [&>p:first-child]:mt-0 [&>p:last-child]:mb-0" }, void 0, !1, {
+						fileName: W,
+						lineNumber: 102,
+						columnNumber: 11
+					}, void 0)
+				}, void 0, !1, {
+					fileName: W,
+					lineNumber: 101,
+					columnNumber: 9
+				}, void 0),
+				n.isEditable && /* @__PURE__ */ z("button", {
+					type: "button",
+					contentEditable: !1,
+					onClick: r,
+					title: "Remove callout",
+					className: "opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-slate-400 hover:text-red-500",
+					children: /* @__PURE__ */ z(ct, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: W,
+						lineNumber: 112,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: W,
+					lineNumber: 105,
+					columnNumber: 11
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: W,
+			lineNumber: 88,
+			columnNumber: 7
+		}, void 0)
+	}, void 0, !1, {
+		fileName: W,
+		lineNumber: 82,
+		columnNumber: 5
+	}, void 0);
+}, Ut = gt.create({
+	name: "callout",
+	group: "block",
+	content: "block+",
+	defining: !0,
+	addAttributes() {
+		return { variant: {
+			default: "info",
+			parseHTML: (e) => e.getAttribute("data-variant") || "info",
+			renderHTML: (e) => ({ "data-variant": e.variant })
+		} };
+	},
+	parseHTML() {
+		return [{ tag: "div[data-type=\"callout\"]" }];
+	},
+	renderHTML({ HTMLAttributes: e }) {
+		return [
+			"div",
+			_t({ "data-type": "callout" }, e),
+			0
+		];
+	},
+	addNodeView() {
+		return u(Ht);
+	},
+	addCommands() {
+		return {
+			setCallout: (e = "info") => ({ commands: t }) => t.wrapIn(this.name, { variant: e }),
+			toggleCallout: (e = "info") => ({ commands: t }) => t.toggleWrap(this.name, { variant: e })
+		};
+	}
+}), Wt = ({ node: e, updateAttributes: t, editor: n, deleteNode: r }) => {
+	let [i, a] = o(!0), s = e.attrs.title || "Toggle section";
+	return /* @__PURE__ */ z(l, {
+		as: "div",
+		"data-type": "toggle-block",
+		className: "group my-4 rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]",
+		children: [/* @__PURE__ */ z("div", {
+			contentEditable: !1,
+			className: "flex items-center gap-2 px-3.5 py-2.5 border-b border-transparent data-[open=true]:border-[#E4E7EC] dark:data-[open=true]:border-[#232B3D]",
+			"data-open": i,
+			children: [
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => a((e) => !e),
+					className: "flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
+					"aria-label": i ? "Collapse section" : "Expand section",
+					children: i ? /* @__PURE__ */ z(pe, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: W,
+						lineNumber: 187,
+						columnNumber: 21
+					}, void 0) : /* @__PURE__ */ z(me, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: W,
+						lineNumber: 187,
+						columnNumber: 59
+					}, void 0)
+				}, void 0, !1, {
+					fileName: W,
+					lineNumber: 181,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("input", {
+					type: "text",
+					value: s,
+					readOnly: !n.isEditable,
+					onChange: (e) => t({ title: e.target.value }),
+					placeholder: "Section title...",
+					className: "w-full bg-transparent text-sm font-semibold text-slate-900 outline-none dark:text-slate-100"
+				}, void 0, !1, {
+					fileName: W,
+					lineNumber: 189,
+					columnNumber: 9
+				}, void 0),
+				n.isEditable && /* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: r,
+					title: "Delete toggle block",
+					className: "opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-slate-400 hover:text-red-500",
+					children: /* @__PURE__ */ z(ct, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: W,
+						lineNumber: 204,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: W,
+					lineNumber: 198,
+					columnNumber: 11
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: W,
+			lineNumber: 176,
+			columnNumber: 7
+		}, void 0), /* @__PURE__ */ z("div", {
+			className: i ? "px-4 py-3" : "hidden",
+			children: /* @__PURE__ */ z(c, { className: "outline-none [&>p:first-child]:mt-0 [&>p:last-child]:mb-0" }, void 0, !1, {
+				fileName: W,
+				lineNumber: 209,
+				columnNumber: 9
+			}, void 0)
+		}, void 0, !1, {
+			fileName: W,
+			lineNumber: 208,
+			columnNumber: 7
+		}, void 0)]
+	}, void 0, !0, {
+		fileName: W,
+		lineNumber: 171,
+		columnNumber: 5
+	}, void 0);
+}, Gt = gt.create({
+	name: "toggleBlock",
+	group: "block",
+	content: "block+",
+	defining: !0,
+	addAttributes() {
+		return { title: {
+			default: "Toggle section",
+			parseHTML: (e) => e.getAttribute("data-title") || e.querySelector("summary")?.textContent?.trim() || "Toggle section",
+			renderHTML: (e) => ({ "data-title": e.title })
+		} };
+	},
+	parseHTML() {
+		return [{ tag: "details[data-type=\"toggle-block\"]" }];
+	},
+	renderHTML({ node: e, HTMLAttributes: t }) {
+		return [
+			"details",
+			_t({
+				"data-type": "toggle-block",
+				open: "open"
+			}, t),
+			[
+				"summary",
+				{},
+				e.attrs.title || "Toggle section"
+			],
+			[
+				"div",
+				{},
+				0
+			]
+		];
+	},
+	addNodeView() {
+		return u(Wt);
+	},
+	addCommands() {
+		return { insertToggleBlock: (e = "Collapsible details") => ({ commands: t }) => t.insertContent({
+			type: this.name,
+			attrs: { title: e },
+			content: [{
+				type: "paragraph",
+				content: [{
+					type: "text",
+					text: "Write hidden or expandable notes here..."
+				}]
+			}]
+		}) };
+	}
+}), Kt = gt.create({
+	name: "videoEmbed",
+	group: "block",
+	atom: !0,
+	draggable: !0,
+	addAttributes() {
+		return { src: {
+			default: null,
+			parseHTML: (e) => Dt(e.querySelector("iframe")?.getAttribute("src") || e.getAttribute("data-src") || "")
+		} };
+	},
+	parseHTML() {
+		return [{ tag: "div[data-type=\"video-embed\"]" }];
+	},
+	renderHTML({ node: e }) {
+		let t = Dt(e.attrs.src || "");
+		return t ? [
+			"div",
+			{
+				"data-type": "video-embed",
+				"data-src": t
+			},
+			["iframe", {
+				src: t,
+				title: "Embedded video",
+				frameborder: "0",
+				loading: "lazy",
+				referrerpolicy: "strict-origin-when-cross-origin",
+				allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+				allowfullscreen: "true"
+			}]
+		] : [
+			"div",
+			{ "data-type": "video-embed" },
+			"Invalid video embed URL"
+		];
+	},
+	addCommands() {
+		return { insertVideoEmbed: (e) => ({ commands: t }) => {
+			let n = Dt(e);
+			return n ? t.insertContent({
+				type: this.name,
+				attrs: { src: n }
+			}) : !1;
+		} };
+	}
+}), qt = gt.create({
+	name: "pageBreak",
+	group: "block",
+	atom: !0,
+	parseHTML() {
+		return [{ tag: "div[data-type=\"page-break\"]" }];
+	},
+	renderHTML() {
+		return ["div", {
+			"data-type": "page-break",
+			role: "separator"
+		}];
+	},
+	addCommands() {
+		return { insertPageBreak: () => ({ commands: e }) => e.insertContent([{ type: this.name }, { type: "paragraph" }]) };
+	}
+}), Jt = ht.create({
+	name: "indent",
+	addGlobalAttributes() {
+		return [{
+			types: [
+				"paragraph",
+				"heading",
+				"blockquote"
+			],
+			attributes: { indent: {
+				default: 0,
+				parseHTML: (e) => {
+					let t = e.getAttribute("data-indent"), n = t ? parseInt(t, 10) : 0;
+					return Number.isFinite(n) ? Math.max(0, Math.min(6, n)) : 0;
+				},
+				renderHTML: (e) => {
+					let t = Number(e.indent || 0);
+					return t ? {
+						"data-indent": String(t),
+						style: `margin-left: ${t * 2}rem`
+					} : {};
+				}
+			} }
+		}];
+	},
+	addCommands() {
+		let e = (e) => ({ tr: t, state: n, dispatch: r }) => {
+			let { from: i, to: a } = n.selection, o = !1;
+			return n.doc.nodesBetween(i, a, (n, r) => {
+				if ([
+					"paragraph",
+					"heading",
+					"blockquote"
+				].includes(n.type.name)) {
+					let i = Number(n.attrs.indent || 0), a = Math.max(0, Math.min(6, i + e));
+					a !== i && (t.setNodeMarkup(r, void 0, {
+						...n.attrs,
+						indent: a
+					}), o = !0);
+				}
+			}), o && r && r(t), o;
+		};
+		return {
+			indent: () => e(1),
+			outdent: () => e(-1)
+		};
+	}
+}), Yt = C.extend({ addAttributes() {
+	return {
+		...this.parent?.(),
+		backgroundColor: {
+			default: null,
+			parseHTML: (e) => e.style.backgroundColor || null,
+			renderHTML: (e) => e.backgroundColor ? { style: `background-color: ${e.backgroundColor}` } : {}
+		}
+	};
+} }), Xt = w.extend({ addAttributes() {
+	return {
+		...this.parent?.(),
+		backgroundColor: {
+			default: null,
+			parseHTML: (e) => e.style.backgroundColor || null,
+			renderHTML: (e) => e.backgroundColor ? { style: `background-color: ${e.backgroundColor}` } : {}
+		}
+	};
+} }), G = new xt("scribeKitSearch");
+function Zt(e, t, n) {
+	if (!t) return [];
+	let r = [], i = n ? t : t.toLowerCase();
+	return e.descendants((e, a) => {
+		if (!e.isText || !e.text) return;
+		let o = n ? e.text : e.text.toLowerCase(), s = o.indexOf(i);
+		for (; s !== -1;) r.push({
+			from: a + s,
+			to: a + s + t.length
+		}), s = o.indexOf(i, s + Math.max(1, t.length));
+	}), r;
+}
+var Qt = ht.create({
+	name: "searchAndReplace",
+	addStorage() {
+		return {
+			searchTerm: "",
+			replaceTerm: "",
+			caseSensitive: !1,
+			results: [],
+			currentIndex: 0
+		};
+	},
+	addCommands() {
+		return {
+			setSearchTerm: (e) => ({ editor: t, dispatch: n }) => (this.storage.searchTerm = e, this.storage.currentIndex = 0, n && t.view.dispatch(t.state.tr.setMeta(G, { updated: !0 })), !0),
+			setReplaceTerm: (e) => () => (this.storage.replaceTerm = e, !0),
+			setCaseSensitive: (e) => ({ editor: t, dispatch: n }) => (this.storage.caseSensitive = e, this.storage.currentIndex = 0, n && t.view.dispatch(t.state.tr.setMeta(G, { updated: !0 })), !0),
+			nextSearchResult: () => ({ editor: e, dispatch: t }) => {
+				let n = this.storage.results.length;
+				if (n === 0) return !1;
+				this.storage.currentIndex = (this.storage.currentIndex + 1) % n;
+				let r = this.storage.results[this.storage.currentIndex];
+				if (t && r) {
+					let t = e.state.tr.setMeta(G, { updated: !0 });
+					e.view.dispatch(t), e.commands.setTextSelection(r);
+					let n = e.view.domAtPos(r.from).node;
+					n instanceof Element ? n.scrollIntoView({
+						behavior: "smooth",
+						block: "center"
+					}) : n.parentElement && n.parentElement.scrollIntoView({
+						behavior: "smooth",
+						block: "center"
+					});
+				}
+				return !0;
+			},
+			prevSearchResult: () => ({ editor: e, dispatch: t }) => {
+				let n = this.storage.results.length;
+				if (n === 0) return !1;
+				this.storage.currentIndex = (this.storage.currentIndex - 1 + n) % n;
+				let r = this.storage.results[this.storage.currentIndex];
+				if (t && r) {
+					let t = e.state.tr.setMeta(G, { updated: !0 });
+					e.view.dispatch(t), e.commands.setTextSelection(r);
+					let n = e.view.domAtPos(r.from).node;
+					n instanceof Element ? n.scrollIntoView({
+						behavior: "smooth",
+						block: "center"
+					}) : n.parentElement && n.parentElement.scrollIntoView({
+						behavior: "smooth",
+						block: "center"
+					});
+				}
+				return !0;
+			},
+			replaceCurrent: () => ({ tr: e, dispatch: t }) => {
+				let n = this.storage.results[this.storage.currentIndex];
+				return n ? (t && (e.insertText(this.storage.replaceTerm, n.from, n.to), e.setMeta(G, { updated: !0 }), t(e)), !0) : !1;
+			},
+			replaceAll: () => ({ tr: e, dispatch: t }) => {
+				if (this.storage.results.length === 0) return !1;
+				if (t) {
+					for (let t = this.storage.results.length - 1; t >= 0; t--) {
+						let n = this.storage.results[t];
+						e.insertText(this.storage.replaceTerm, n.from, n.to);
+					}
+					e.setMeta(G, { updated: !0 }), t(e);
+				}
+				return !0;
+			},
+			clearSearch: () => ({ editor: e, dispatch: t }) => (this.storage.searchTerm = "", this.storage.results = [], this.storage.currentIndex = 0, t && e.view.dispatch(e.state.tr.setMeta(G, { updated: !0 })), !0)
+		};
+	},
+	addProseMirrorPlugins() {
+		let e = this.storage;
+		return [new bt({
+			key: G,
+			state: {
+				init: () => Ct.empty,
+				apply: (t, n, r, i) => {
+					if (!e.searchTerm) return e.results = [], e.currentIndex = 0, Ct.empty;
+					if (t.docChanged || t.getMeta(G)) {
+						let t = Zt(i.doc, e.searchTerm, e.caseSensitive);
+						e.results = t, e.currentIndex >= t.length && (e.currentIndex = Math.max(0, t.length - 1));
+						let n = t.map((t, n) => St.inline(t.from, t.to, { class: n === e.currentIndex ? "sk-search-match-active" : "sk-search-match" }));
+						return Ct.create(i.doc, n);
+					}
+					return n.map(t.mapping, t.doc);
+				}
+			},
+			props: { decorations(e) {
+				return this.getState(e);
+			} }
+		})];
+	}
+}), K = "/app/applet/src/components/editor/components/CodeBlockView.tsx", $t = [
+	{
+		value: "",
+		label: "Plain Text"
+	},
+	{
+		value: "typescript",
+		label: "TypeScript"
+	},
+	{
+		value: "javascript",
+		label: "JavaScript"
+	},
+	{
+		value: "xml",
+		label: "HTML / XML"
+	},
+	{
+		value: "css",
+		label: "CSS"
+	},
+	{
+		value: "json",
+		label: "JSON"
+	},
+	{
+		value: "python",
+		label: "Python"
+	},
+	{
+		value: "bash",
+		label: "Bash / Shell"
+	},
+	{
+		value: "sql",
+		label: "SQL"
+	},
+	{
+		value: "go",
+		label: "Go"
+	},
+	{
+		value: "rust",
+		label: "Rust"
+	},
+	{
+		value: "markdown",
+		label: "Markdown"
+	}
+], en = ({ node: e, updateAttributes: t, editor: n }) => {
+	let [r, i] = o(!1), a = e.attrs.language || "";
+	return /* @__PURE__ */ z(l, {
+		className: "my-4 overflow-hidden rounded-xl border border-[#232B3D] bg-[#0F141F]",
+		children: [/* @__PURE__ */ z("div", {
+			contentEditable: !1,
+			className: "flex items-center justify-between border-b border-white/10 bg-[#151C2B] px-3.5 py-2",
+			children: [/* @__PURE__ */ z("select", {
+				value: a,
+				disabled: !n.isEditable,
+				onChange: (e) => t({ language: e.target.value }),
+				"aria-label": "Code language",
+				className: "rounded-md bg-transparent text-xs font-medium text-slate-300 outline-none focus:text-white disabled:opacity-80",
+				children: $t.map((e) => /* @__PURE__ */ z("option", {
+					value: e.value,
+					className: "bg-[#151C2B] text-slate-100",
+					children: e.label
+				}, e.value, !1, {
+					fileName: K,
+					lineNumber: 52,
+					columnNumber: 13
+				}, void 0))
+			}, void 0, !1, {
+				fileName: K,
+				lineNumber: 44,
+				columnNumber: 9
+			}, void 0), /* @__PURE__ */ z("button", {
+				type: "button",
+				onClick: async () => {
+					try {
+						await navigator.clipboard.writeText(e.textContent), i(!0), setTimeout(() => i(!1), 1600);
+					} catch {}
+				},
+				className: "flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors",
+				children: r ? /* @__PURE__ */ z(R, { children: [/* @__PURE__ */ z(M, { className: "h-3.5 w-3.5 text-emerald-400" }, void 0, !1, {
+					fileName: K,
+					lineNumber: 65,
+					columnNumber: 15
+				}, void 0), "Copied"] }, void 0, !0, {
+					fileName: K,
+					lineNumber: 64,
+					columnNumber: 13
+				}, void 0) : /* @__PURE__ */ z(R, { children: [/* @__PURE__ */ z(ye, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					fileName: K,
+					lineNumber: 70,
+					columnNumber: 15
+				}, void 0), "Copy"] }, void 0, !0, {
+					fileName: K,
+					lineNumber: 69,
+					columnNumber: 13
+				}, void 0)
+			}, void 0, !1, {
+				fileName: K,
+				lineNumber: 58,
+				columnNumber: 9
+			}, void 0)]
+		}, void 0, !0, {
+			fileName: K,
+			lineNumber: 40,
+			columnNumber: 7
+		}, void 0), /* @__PURE__ */ z("pre", {
+			className: "!my-0 !rounded-none !border-0 !bg-transparent !p-4",
+			children: /* @__PURE__ */ z("code", {
+				className: "block",
+				children: /* @__PURE__ */ z(c, {}, void 0, !1, {
+					fileName: K,
+					lineNumber: 78,
+					columnNumber: 11
+				}, void 0)
+			}, void 0, !1, {
+				fileName: K,
+				lineNumber: 77,
+				columnNumber: 9
+			}, void 0)
+		}, void 0, !1, {
+			fileName: K,
+			lineNumber: 76,
+			columnNumber: 7
+		}, void 0)]
+	}, void 0, !0, {
+		fileName: K,
+		lineNumber: 39,
+		columnNumber: 5
+	}, void 0);
+}, q = "/app/applet/src/components/editor/components/Toolbar.tsx", tn = [
+	{
+		label: "Default Sans",
+		value: ""
+	},
+	{
+		label: "Source Serif",
+		value: "\"Source Serif 4\", Georgia, serif"
+	},
+	{
+		label: "Georgia Serif",
+		value: "Georgia, serif"
+	},
+	{
+		label: "JetBrains Mono",
+		value: "\"JetBrains Mono\", monospace"
+	},
+	{
+		label: "System UI",
+		value: "system-ui, sans-serif"
+	}
+], nn = [
+	"12px",
+	"14px",
+	"15px",
+	"16px",
+	"18px",
+	"20px",
+	"24px",
+	"30px",
+	"36px",
+	"48px"
+], rn = [
+	{
+		label: "Tight (1.25)",
+		value: "1.25"
+	},
+	{
+		label: "Snug (1.5)",
+		value: "1.5"
+	},
+	{
+		label: "Editorial (1.7)",
+		value: "1.7"
+	},
+	{
+		label: "Relaxed (2.0)",
+		value: "2.0"
+	}
+], an = [
+	"#111827",
+	"#4B5563",
+	"#DC2626",
+	"#EA580C",
+	"#D97706",
+	"#16A34A",
+	"#0D9488",
+	"#2563EB",
+	"#4F46E5",
+	"#9333EA",
+	"#DB2777",
+	"#FFFFFF"
+], on = [
+	"#FEF08A",
+	"#FDE68A",
+	"#BBF7D0",
+	"#BAE6FD",
+	"#DDD6FE",
+	"#FBCFE8",
+	"#FED7AA",
+	"#E2E8F0"
+], sn = /* @__PURE__ */ "©.®.™.§.¶.†.‡.•.….—.–.«.».±.×.÷.≠.≤.≥.≈.∞.√.∑.∏.∫.∂.°.µ.π.Ω.α.β.γ.δ.λ.θ.←.→.↑.↓.↔.⇒.⇔.✓.✕.★.€.£.¥.৳".split("."), cn = /* @__PURE__ */ "😀.😊.🙌.👏.🔥.✨.💡.🚀.🎯.✅.⚠️.📌.📝.📚.📊.📈.🎨.📸.💻.⚙️.🔒.🌐.📦.🎉.👍.👎.❤️.💬.📅.⏱️.🧭.🛠️".split("."), J = ({ title: e, active: t, disabled: n, onClick: r, children: i }) => /* @__PURE__ */ z("button", {
+	type: "button",
+	title: e,
+	disabled: n,
+	onMouseDown: (e) => e.preventDefault(),
+	onClick: r,
+	className: `flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-xs font-medium transition-colors disabled:opacity-35 ${t ? "bg-[#2563EB] text-white" : "text-slate-700 hover:bg-slate-200/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"}`,
+	children: i
+}, void 0, !1, {
+	fileName: q,
+	lineNumber: 137,
+	columnNumber: 3
+}, void 0), Y = () => /* @__PURE__ */ z("div", { className: "mx-1 h-5 w-px shrink-0 bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
+	fileName: q,
+	lineNumber: 154,
+	columnNumber: 3
+}, void 0), ln = ({ editor: e, mode: t, tools: r, isFullscreen: i, showFindReplace: s, onToggleFullscreen: c, onToggleFindReplace: l, onOpenImageModal: u, onNotify: d }) => {
+	let f = a(null), [p, m] = o(null), [h, g] = o("#2563EB"), [_, v] = o(""), [y, b] = o(!0), [x, S] = o(""), [C, w] = o({
+		rows: 3,
+		cols: 3
+	});
+	if (n(() => {
+		let e = (e) => {
+			f.current && !f.current.contains(e.target) && m(null);
+		};
+		return document.addEventListener("mousedown", e), () => document.removeEventListener("mousedown", e);
+	}, []), !e.isEditable) return null;
+	let T = (e) => {
+		m((t) => t === e ? null : e);
+	}, E = () => {
+		for (let t = 1; t <= 6; t++) if (e.isActive("heading", { level: t })) return `Heading ${t}`;
+		return e.isActive("blockquote") ? "Quote" : e.isActive("callout") ? "Callout" : e.isActive("codeBlock") ? "Code Block" : "Paragraph";
+	}, ee = e.getAttributes("textStyle").fontFamily || "", D = e.getAttributes("textStyle").fontSize || "16px", te = e.getAttributes("textStyle").color || "", ne = (t) => {
+		let n = Math.max(10, Math.min(72, (parseInt(D, 10) || 16) + t));
+		e.chain().focus().setFontSize(`${n}px`).run();
+	}, re = (t) => {
+		if (t.preventDefault(), !_.trim()) {
+			e.chain().focus().unsetLink().run(), m(null);
+			return;
+		}
+		let n = B(_);
+		n ? (e.chain().focus().extendMarkRange("link").setLink({
+			href: n,
+			target: y ? "_blank" : null,
+			rel: y ? "noopener noreferrer" : null
+		}).run(), m(null)) : d?.("Enter a valid http://, https://, or mailto: URL", "error");
+	}, ie = (t) => {
+		t.preventDefault();
+		let n = Dt(x);
+		n ? (e.chain().focus().insertVideoEmbed(n).run(), S(""), m(null), d?.("Video embedded", "success")) : d?.("Only valid YouTube or Vimeo URLs are supported", "error");
+	}, O = t === "minimal", k = t === "compact";
+	return /* @__PURE__ */ z("div", {
+		ref: f,
+		className: "no-print sticky top-0 z-20 flex flex-wrap items-center gap-0.5 border-b border-[#E4E7EC] bg-[#F7F8FA]/95 px-3 py-2 backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95",
+		children: [
+			r.history && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z(J, {
+					title: "Undo (Ctrl/Cmd+Z)",
+					disabled: !e.can().undo(),
+					onClick: () => e.chain().focus().undo().run(),
+					children: /* @__PURE__ */ z(ut, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 266,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 261,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Redo (Ctrl/Cmd+Shift+Z)",
+					disabled: !e.can().redo(),
+					onClick: () => e.chain().focus().redo().run(),
+					children: /* @__PURE__ */ z(Ge, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 273,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 268,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(Y, {}, void 0, !1, {
+					fileName: q,
+					lineNumber: 275,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 260,
+				columnNumber: 9
+			}, void 0),
+			r.typography && /* @__PURE__ */ z("div", {
+				className: "relative",
+				children: [/* @__PURE__ */ z("button", {
+					type: "button",
+					onMouseDown: (e) => e.preventDefault(),
+					onClick: () => T("blocks"),
+					className: "flex h-8 items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-2.5 text-xs font-medium text-slate-800 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: [/* @__PURE__ */ z("span", { children: E() }, void 0, !1, {
+						fileName: q,
+						lineNumber: 288,
+						columnNumber: 13
+					}, void 0), /* @__PURE__ */ z(pe, { className: "h-3.5 w-3.5 opacity-60" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 289,
+						columnNumber: 13
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 282,
+					columnNumber: 11
+				}, void 0), p === "blocks" && /* @__PURE__ */ z("div", {
+					className: "absolute top-9 left-0 z-40 w-52 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+					children: [
+						/* @__PURE__ */ z("button", {
+							type: "button",
+							onClick: () => {
+								e.chain().focus().setParagraph().run(), m(null);
+							},
+							className: `flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${e.isActive("paragraph") ? "bg-blue-50 font-semibold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
+							children: [/* @__PURE__ */ z("span", { children: "Paragraph" }, void 0, !1, {
+								fileName: q,
+								lineNumber: 306,
+								columnNumber: 17
+							}, void 0), /* @__PURE__ */ z("span", {
+								className: "font-mono text-[10px] text-slate-400",
+								children: "P"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 307,
+								columnNumber: 17
+							}, void 0)]
+						}, void 0, !0, {
+							fileName: q,
+							lineNumber: 294,
+							columnNumber: 15
+						}, void 0),
+						[
+							1,
+							2,
+							3,
+							4,
+							5,
+							6
+						].map((t) => /* @__PURE__ */ z("button", {
+							type: "button",
+							onClick: () => {
+								e.chain().focus().toggleHeading({ level: t }).run(), m(null);
+							},
+							className: `flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left ${e.isActive("heading", { level: t }) ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300" : "text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800"}`,
+							children: [/* @__PURE__ */ z("span", {
+								className: t === 1 ? "text-base font-bold" : t === 2 ? "text-sm font-bold" : t === 3 ? "text-xs font-semibold" : "text-xs font-medium",
+								children: ["Heading ", t]
+							}, void 0, !0, {
+								fileName: q,
+								lineNumber: 323,
+								columnNumber: 19
+							}, void 0), /* @__PURE__ */ z("span", {
+								className: "font-mono text-[10px] text-slate-400",
+								children: ["H", t]
+							}, void 0, !0, {
+								fileName: q,
+								lineNumber: 336,
+								columnNumber: 19
+							}, void 0)]
+						}, t, !0, {
+							fileName: q,
+							lineNumber: 310,
+							columnNumber: 17
+						}, void 0)),
+						r.blocks && /* @__PURE__ */ z(R, { children: [
+							/* @__PURE__ */ z("div", { className: "my-1 border-t border-[#E4E7EC] dark:border-[#232B3D]" }, void 0, !1, {
+								fileName: q,
+								lineNumber: 342,
+								columnNumber: 19
+							}, void 0),
+							[
+								{
+									id: "info",
+									label: "Info Callout",
+									icon: Ae
+								},
+								{
+									id: "tip",
+									label: "Tip Callout",
+									icon: Me
+								},
+								{
+									id: "warning",
+									label: "Warning Callout",
+									icon: oe
+								},
+								{
+									id: "note",
+									label: "Note Callout",
+									icon: rt
+								}
+							].map((t) => {
+								let n = t.icon;
+								return /* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => {
+										e.chain().focus().setCallout(t.id).run(), m(null);
+									},
+									className: "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+									children: [/* @__PURE__ */ z(n, { className: "h-3.5 w-3.5 opacity-75" }, void 0, !1, {
+										fileName: q,
+										lineNumber: 362,
+										columnNumber: 25
+									}, void 0), /* @__PURE__ */ z("span", { children: t.label }, void 0, !1, {
+										fileName: q,
+										lineNumber: 363,
+										columnNumber: 25
+									}, void 0)]
+								}, t.id, !0, {
+									fileName: q,
+									lineNumber: 353,
+									columnNumber: 23
+								}, void 0);
+							}),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => {
+									e.chain().focus().insertToggleBlock().run(), m(null);
+								},
+								className: "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: [/* @__PURE__ */ z(he, { className: "h-3.5 w-3.5 opacity-75" }, void 0, !1, {
+									fileName: q,
+									lineNumber: 375,
+									columnNumber: 21
+								}, void 0), /* @__PURE__ */ z("span", { children: "Collapsible Toggle" }, void 0, !1, {
+									fileName: q,
+									lineNumber: 376,
+									columnNumber: 21
+								}, void 0)]
+							}, void 0, !0, {
+								fileName: q,
+								lineNumber: 367,
+								columnNumber: 19
+							}, void 0)
+						] }, void 0, !0, {
+							fileName: q,
+							lineNumber: 341,
+							columnNumber: 17
+						}, void 0)
+					]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 293,
+					columnNumber: 13
+				}, void 0)]
+			}, void 0, !0, {
+				fileName: q,
+				lineNumber: 281,
+				columnNumber: 9
+			}, void 0),
+			r.typography && t === "full" && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z("select", {
+					value: ee,
+					onChange: (t) => {
+						t.target.value ? e.chain().focus().setFontFamily(t.target.value).run() : e.chain().focus().unsetFontFamily().run();
+					},
+					"aria-label": "Font family",
+					className: "h-8 max-w-[126px] rounded-lg border border-[#E4E7EC] bg-white px-2 text-xs font-medium text-slate-800 outline-none dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100",
+					children: tn.map((e) => /* @__PURE__ */ z("option", {
+						value: e.value,
+						children: e.label
+					}, e.label, !1, {
+						fileName: q,
+						lineNumber: 401,
+						columnNumber: 15
+					}, void 0))
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 388,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "flex items-center rounded-lg border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]",
+					children: [
+						/* @__PURE__ */ z("button", {
+							type: "button",
+							title: "Decrease font size",
+							onMouseDown: (e) => e.preventDefault(),
+							onClick: () => ne(-2),
+							className: "flex h-8 w-6 items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white",
+							children: /* @__PURE__ */ z(ze, { className: "h-3 w-3" }, void 0, !1, {
+								fileName: q,
+								lineNumber: 415,
+								columnNumber: 15
+							}, void 0)
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 408,
+							columnNumber: 13
+						}, void 0),
+						/* @__PURE__ */ z("select", {
+							value: nn.includes(D) ? D : "16px",
+							onChange: (t) => e.chain().focus().setFontSize(t.target.value).run(),
+							"aria-label": "Font size",
+							className: "h-8 bg-transparent px-1 font-mono text-xs tabular-nums text-slate-800 outline-none dark:text-slate-100",
+							children: nn.map((e) => /* @__PURE__ */ z("option", {
+								value: e,
+								className: "bg-white dark:bg-[#121723]",
+								children: e
+							}, e, !1, {
+								fileName: q,
+								lineNumber: 424,
+								columnNumber: 17
+							}, void 0))
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 417,
+							columnNumber: 13
+						}, void 0),
+						/* @__PURE__ */ z("button", {
+							type: "button",
+							title: "Increase font size",
+							onMouseDown: (e) => e.preventDefault(),
+							onClick: () => ne(2),
+							className: "flex h-8 w-6 items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white",
+							children: /* @__PURE__ */ z(Ue, { className: "h-3 w-3" }, void 0, !1, {
+								fileName: q,
+								lineNumber: 436,
+								columnNumber: 15
+							}, void 0)
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 429,
+							columnNumber: 13
+						}, void 0)
+					]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 407,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ z(J, {
+						title: "Line height",
+						active: p === "lineHeight",
+						onClick: () => T("lineHeight"),
+						children: /* @__PURE__ */ z("span", {
+							className: "font-mono text-[11px]",
+							children: "LH"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 446,
+							columnNumber: 15
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 441,
+						columnNumber: 13
+					}, void 0), p === "lineHeight" && /* @__PURE__ */ z("div", {
+						className: "absolute top-9 left-0 z-40 w-40 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: [rn.map((t) => /* @__PURE__ */ z("button", {
+							type: "button",
+							onClick: () => {
+								e.chain().focus().setLineHeight(t.value).run(), m(null);
+							},
+							className: "block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+							children: t.label
+						}, t.value, !1, {
+							fileName: q,
+							lineNumber: 451,
+							columnNumber: 19
+						}, void 0)), /* @__PURE__ */ z("button", {
+							type: "button",
+							onClick: () => {
+								e.chain().focus().unsetLineHeight().run(), m(null);
+							},
+							className: "mt-1 block w-full border-t border-[#E4E7EC] px-2.5 pt-1.5 pb-1 text-left text-xs text-slate-500 hover:text-slate-900 dark:border-[#232B3D] dark:hover:text-white",
+							children: "Reset default"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 463,
+							columnNumber: 17
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: q,
+						lineNumber: 449,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 440,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 387,
+				columnNumber: 9
+			}, void 0),
+			r.typography && /* @__PURE__ */ z(Y, {}, void 0, !1, {
+				fileName: q,
+				lineNumber: 479,
+				columnNumber: 28
+			}, void 0),
+			r.formatting && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z(J, {
+					title: "Bold (Ctrl/Cmd+B)",
+					active: e.isActive("bold"),
+					onClick: () => e.chain().focus().toggleBold().run(),
+					children: /* @__PURE__ */ z(le, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 489,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 484,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Italic (Ctrl/Cmd+I)",
+					active: e.isActive("italic"),
+					onClick: () => e.chain().focus().toggleItalic().run(),
+					children: /* @__PURE__ */ z(je, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 496,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 491,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Underline (Ctrl/Cmd+U)",
+					active: e.isActive("underline"),
+					onClick: () => e.chain().focus().toggleUnderline().run(),
+					children: /* @__PURE__ */ z(lt, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 503,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 498,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Strikethrough",
+					active: e.isActive("strike"),
+					onClick: () => e.chain().focus().toggleStrike().run(),
+					children: /* @__PURE__ */ z(it, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 510,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 505,
+					columnNumber: 11
+				}, void 0),
+				!O && /* @__PURE__ */ z(R, { children: [
+					/* @__PURE__ */ z(J, {
+						title: "Inline Code (Ctrl/Cmd+E)",
+						active: e.isActive("code"),
+						onClick: () => e.chain().focus().toggleCode().run(),
+						children: /* @__PURE__ */ z(N, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 519,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 514,
+						columnNumber: 15
+					}, void 0),
+					/* @__PURE__ */ z(J, {
+						title: "Subscript",
+						active: e.isActive("subscript"),
+						onClick: () => e.chain().focus().toggleSubscript().run(),
+						children: /* @__PURE__ */ z(at, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 526,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 521,
+						columnNumber: 15
+					}, void 0),
+					/* @__PURE__ */ z(J, {
+						title: "Superscript",
+						active: e.isActive("superscript"),
+						onClick: () => e.chain().focus().toggleSuperscript().run(),
+						children: /* @__PURE__ */ z(ot, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 533,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 528,
+						columnNumber: 15
+					}, void 0),
+					/* @__PURE__ */ z(J, {
+						title: "Clear formatting",
+						onClick: () => e.chain().focus().clearNodes().unsetAllMarks().run(),
+						children: /* @__PURE__ */ z(qe, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 539,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 535,
+						columnNumber: 15
+					}, void 0)
+				] }, void 0, !0, {
+					fileName: q,
+					lineNumber: 513,
+					columnNumber: 13
+				}, void 0),
+				/* @__PURE__ */ z(Y, {}, void 0, !1, {
+					fileName: q,
+					lineNumber: 543,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 483,
+				columnNumber: 9
+			}, void 0),
+			r.colors && !O && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ z(J, {
+						title: "Text color",
+						active: p === "textColor",
+						onClick: () => T("textColor"),
+						children: /* @__PURE__ */ z("div", {
+							className: "flex flex-col items-center",
+							children: [/* @__PURE__ */ z(He, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								fileName: q,
+								lineNumber: 557,
+								columnNumber: 17
+							}, void 0), /* @__PURE__ */ z("span", {
+								className: "mt-0.5 h-0.5 w-4 rounded-full",
+								style: { backgroundColor: te || "#2563EB" }
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 558,
+								columnNumber: 17
+							}, void 0)]
+						}, void 0, !0, {
+							fileName: q,
+							lineNumber: 556,
+							columnNumber: 15
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 551,
+						columnNumber: 13
+					}, void 0), p === "textColor" && /* @__PURE__ */ z("div", {
+						className: "absolute top-9 left-0 z-40 w-52 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: [
+							/* @__PURE__ */ z("p", {
+								className: "mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400",
+								children: "Text Color"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 566,
+								columnNumber: 17
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "grid grid-cols-6 gap-1.5",
+								children: an.map((t) => /* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => {
+										e.chain().focus().setColor(t).run(), m(null);
+									},
+									className: "h-6 w-6 rounded-md border border-black/15 transition-transform hover:scale-110 dark:border-white/15",
+									style: { backgroundColor: t },
+									title: t
+								}, t, !1, {
+									fileName: q,
+									lineNumber: 571,
+									columnNumber: 21
+								}, void 0))
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 569,
+								columnNumber: 17
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "mt-2.5 flex items-center gap-1.5 border-t border-[#E4E7EC] pt-2.5 dark:border-[#232B3D]",
+								children: [/* @__PURE__ */ z("input", {
+									type: "color",
+									value: h,
+									onChange: (t) => {
+										g(t.target.value), e.chain().focus().setColor(t.target.value).run();
+									},
+									className: "h-6 w-7 cursor-pointer rounded border-0 bg-transparent"
+								}, void 0, !1, {
+									fileName: q,
+									lineNumber: 585,
+									columnNumber: 19
+								}, void 0), /* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => {
+										e.chain().focus().unsetColor().run(), m(null);
+									},
+									className: "ml-auto text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white",
+									children: "Reset"
+								}, void 0, !1, {
+									fileName: q,
+									lineNumber: 594,
+									columnNumber: 19
+								}, void 0)]
+							}, void 0, !0, {
+								fileName: q,
+								lineNumber: 584,
+								columnNumber: 17
+							}, void 0)
+						]
+					}, void 0, !0, {
+						fileName: q,
+						lineNumber: 565,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 550,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ z(J, {
+						title: "Highlight color",
+						active: e.isActive("highlight") || p === "highlight",
+						onClick: () => T("highlight"),
+						children: /* @__PURE__ */ z(Ee, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 615,
+							columnNumber: 15
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 610,
+						columnNumber: 13
+					}, void 0), p === "highlight" && /* @__PURE__ */ z("div", {
+						className: "absolute top-9 left-0 z-40 w-48 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: [
+							/* @__PURE__ */ z("p", {
+								className: "mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400",
+								children: "Highlight"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 619,
+								columnNumber: 17
+							}, void 0),
+							/* @__PURE__ */ z("div", {
+								className: "grid grid-cols-4 gap-1.5",
+								children: on.map((t) => /* @__PURE__ */ z("button", {
+									type: "button",
+									onClick: () => {
+										e.chain().focus().setHighlight({ color: t }).run(), m(null);
+									},
+									className: "h-6 w-full rounded-md border border-black/10 transition-transform hover:scale-105",
+									style: { backgroundColor: t }
+								}, t, !1, {
+									fileName: q,
+									lineNumber: 624,
+									columnNumber: 21
+								}, void 0))
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 622,
+								columnNumber: 17
+							}, void 0),
+							/* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => {
+									e.chain().focus().unsetHighlight().run(), m(null);
+								},
+								className: "mt-2.5 w-full rounded-md border border-[#E4E7EC] py-1 text-xs text-slate-600 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-300 dark:hover:bg-slate-800",
+								children: "Remove highlight"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 636,
+								columnNumber: 17
+							}, void 0)
+						]
+					}, void 0, !0, {
+						fileName: q,
+						lineNumber: 618,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 609,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(Y, {}, void 0, !1, {
+					fileName: q,
+					lineNumber: 649,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 549,
+				columnNumber: 9
+			}, void 0),
+			r.alignment && !O && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z(J, {
+					title: "Align left",
+					active: e.isActive({ textAlign: "left" }),
+					onClick: () => e.chain().focus().setTextAlign("left").run(),
+					children: /* @__PURE__ */ z(ce, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 661,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 656,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Align center",
+					active: e.isActive({ textAlign: "center" }),
+					onClick: () => e.chain().focus().setTextAlign("center").run(),
+					children: /* @__PURE__ */ z(se, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 668,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 663,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Align right",
+					active: e.isActive({ textAlign: "right" }),
+					onClick: () => e.chain().focus().setTextAlign("right").run(),
+					children: /* @__PURE__ */ z(j, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 675,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 670,
+					columnNumber: 11
+				}, void 0),
+				!k && /* @__PURE__ */ z(R, { children: [
+					/* @__PURE__ */ z(J, {
+						title: "Justify",
+						active: e.isActive({ textAlign: "justify" }),
+						onClick: () => e.chain().focus().setTextAlign("justify").run(),
+						children: /* @__PURE__ */ z(A, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 684,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 679,
+						columnNumber: 15
+					}, void 0),
+					/* @__PURE__ */ z(J, {
+						title: "Decrease indent",
+						onClick: () => e.chain().focus().outdent().run(),
+						children: /* @__PURE__ */ z(ke, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 690,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 686,
+						columnNumber: 15
+					}, void 0),
+					/* @__PURE__ */ z(J, {
+						title: "Increase indent",
+						onClick: () => e.chain().focus().indent().run(),
+						children: /* @__PURE__ */ z(L, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 696,
+							columnNumber: 17
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 692,
+						columnNumber: 15
+					}, void 0)
+				] }, void 0, !0, {
+					fileName: q,
+					lineNumber: 678,
+					columnNumber: 13
+				}, void 0),
+				/* @__PURE__ */ z(Y, {}, void 0, !1, {
+					fileName: q,
+					lineNumber: 700,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 655,
+				columnNumber: 9
+			}, void 0),
+			r.lists && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z(J, {
+					title: "Bullet list",
+					active: e.isActive("bulletList"),
+					onClick: () => e.chain().focus().toggleBulletList().run(),
+					children: /* @__PURE__ */ z(Pe, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 712,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 707,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Numbered list",
+					active: e.isActive("orderedList"),
+					onClick: () => e.chain().focus().toggleOrderedList().run(),
+					children: /* @__PURE__ */ z(Fe, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 719,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 714,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Task checklist",
+					active: e.isActive("taskList"),
+					onClick: () => e.chain().focus().toggleTaskList().run(),
+					children: /* @__PURE__ */ z(fe, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 726,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 721,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(Y, {}, void 0, !1, {
+					fileName: q,
+					lineNumber: 728,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 706,
+				columnNumber: 9
+			}, void 0),
+			r.links && /* @__PURE__ */ z("div", {
+				className: "relative",
+				children: [/* @__PURE__ */ z(J, {
+					title: "Insert or edit link",
+					active: e.isActive("link") || p === "link",
+					onClick: () => {
+						v(e.getAttributes("link").href || ""), T("link");
+					},
+					children: /* @__PURE__ */ z(Ne, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 743,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 735,
+					columnNumber: 11
+				}, void 0), p === "link" && /* @__PURE__ */ z("form", {
+					onSubmit: re,
+					className: "absolute top-9 right-0 z-40 w-72 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl sm:left-0 sm:right-auto dark:border-[#232B3D] dark:bg-[#171E2E]",
+					children: [
+						/* @__PURE__ */ z("label", {
+							className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+							children: "Link URL"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 750,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("input", {
+							type: "text",
+							autoFocus: !0,
+							value: _,
+							onChange: (e) => v(e.target.value),
+							placeholder: "https://example.com",
+							className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 753,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("label", {
+							className: "mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400",
+							children: [/* @__PURE__ */ z("input", {
+								type: "checkbox",
+								checked: y,
+								onChange: (e) => b(e.target.checked),
+								className: "accent-[#2563EB]"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 762,
+								columnNumber: 17
+							}, void 0), "Open in new tab"]
+						}, void 0, !0, {
+							fileName: q,
+							lineNumber: 761,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("div", {
+							className: "mt-2.5 flex items-center justify-between",
+							children: [e.isActive("link") ? /* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => {
+									e.chain().focus().unsetLink().run(), m(null);
+								},
+								className: "flex items-center gap-1 text-xs text-red-600 hover:underline dark:text-red-400",
+								children: [/* @__PURE__ */ z(dt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: q,
+									lineNumber: 780,
+									columnNumber: 21
+								}, void 0), " Remove"]
+							}, void 0, !0, {
+								fileName: q,
+								lineNumber: 772,
+								columnNumber: 19
+							}, void 0) : /* @__PURE__ */ z("span", {}, void 0, !1, {
+								fileName: q,
+								lineNumber: 783,
+								columnNumber: 19
+							}, void 0), /* @__PURE__ */ z("button", {
+								type: "submit",
+								className: "rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700",
+								children: "Apply"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 785,
+								columnNumber: 17
+							}, void 0)]
+						}, void 0, !0, {
+							fileName: q,
+							lineNumber: 770,
+							columnNumber: 15
+						}, void 0)
+					]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 746,
+					columnNumber: 13
+				}, void 0)]
+			}, void 0, !0, {
+				fileName: q,
+				lineNumber: 734,
+				columnNumber: 9
+			}, void 0),
+			r.images && /* @__PURE__ */ z(J, {
+				title: "Insert dynamic image (upload, URL, gallery)",
+				onClick: u,
+				children: /* @__PURE__ */ z(I, { className: "h-4 w-4" }, void 0, !1, {
+					fileName: q,
+					lineNumber: 799,
+					columnNumber: 11
+				}, void 0)
+			}, void 0, !1, {
+				fileName: q,
+				lineNumber: 798,
+				columnNumber: 9
+			}, void 0),
+			r.tables && !O && /* @__PURE__ */ z("div", {
+				className: "relative",
+				children: [/* @__PURE__ */ z(J, {
+					title: "Insert table",
+					active: e.isActive("table") || p === "table",
+					onClick: () => T("table"),
+					children: /* @__PURE__ */ z(st, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 810,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 805,
+					columnNumber: 11
+				}, void 0), p === "table" && /* @__PURE__ */ z("div", {
+					className: "absolute top-9 right-0 z-40 w-52 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl sm:left-0 sm:right-auto dark:border-[#232B3D] dark:bg-[#171E2E]",
+					children: [/* @__PURE__ */ z("div", {
+						className: "mb-2 flex items-center justify-between text-xs",
+						children: [/* @__PURE__ */ z("span", {
+							className: "font-medium text-slate-700 dark:text-slate-200",
+							children: "Insert Table"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 815,
+							columnNumber: 17
+						}, void 0), /* @__PURE__ */ z("span", {
+							className: "font-mono text-[11px] tabular-nums text-slate-500",
+							children: [
+								C.rows,
+								" × ",
+								C.cols
+							]
+						}, void 0, !0, {
+							fileName: q,
+							lineNumber: 816,
+							columnNumber: 17
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: q,
+						lineNumber: 814,
+						columnNumber: 15
+					}, void 0), /* @__PURE__ */ z("div", {
+						className: "grid grid-cols-8 gap-1",
+						children: Array.from({ length: 64 }).map((t, n) => {
+							let r = Math.floor(n / 8) + 1, i = n % 8 + 1, a = r <= C.rows && i <= C.cols;
+							return /* @__PURE__ */ z("button", {
+								type: "button",
+								onMouseEnter: () => w({
+									rows: r,
+									cols: i
+								}),
+								onClick: () => {
+									e.chain().focus().insertTable({
+										rows: r,
+										cols: i,
+										withHeaderRow: !0
+									}).run(), m(null);
+								},
+								className: `h-4 w-4 rounded-[3px] border transition-colors ${a ? "border-[#2563EB] bg-blue-500/30" : "border-[#E4E7EC] bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723]"}`,
+								"aria-label": `Insert ${r} by ${i} table`
+							}, n, !1, {
+								fileName: q,
+								lineNumber: 826,
+								columnNumber: 21
+							}, void 0);
+						})
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 820,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 813,
+					columnNumber: 13
+				}, void 0)]
+			}, void 0, !0, {
+				fileName: q,
+				lineNumber: 804,
+				columnNumber: 9
+			}, void 0),
+			r.blocks && !O && /* @__PURE__ */ z(J, {
+				title: "Blockquote",
+				active: e.isActive("blockquote"),
+				onClick: () => e.chain().focus().toggleBlockquote().run(),
+				children: /* @__PURE__ */ z(We, { className: "h-4 w-4" }, void 0, !1, {
+					fileName: q,
+					lineNumber: 859,
+					columnNumber: 11
+				}, void 0)
+			}, void 0, !1, {
+				fileName: q,
+				lineNumber: 854,
+				columnNumber: 9
+			}, void 0),
+			r.codeBlocks && /* @__PURE__ */ z(J, {
+				title: "Code block",
+				active: e.isActive("codeBlock"),
+				onClick: () => e.chain().focus().toggleCodeBlock().run(),
+				children: /* @__PURE__ */ z(_e, { className: "h-4 w-4" }, void 0, !1, {
+					fileName: q,
+					lineNumber: 869,
+					columnNumber: 11
+				}, void 0)
+			}, void 0, !1, {
+				fileName: q,
+				lineNumber: 864,
+				columnNumber: 9
+			}, void 0),
+			r.embeds && t === "full" && /* @__PURE__ */ z("div", {
+				className: "relative",
+				children: [/* @__PURE__ */ z(J, {
+					title: "Embed YouTube or Vimeo video",
+					active: p === "video",
+					onClick: () => T("video"),
+					children: /* @__PURE__ */ z(pt, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 880,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 875,
+					columnNumber: 11
+				}, void 0), p === "video" && /* @__PURE__ */ z("form", {
+					onSubmit: ie,
+					className: "absolute top-9 right-0 z-40 w-72 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+					children: [
+						/* @__PURE__ */ z("label", {
+							className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+							children: "YouTube or Vimeo URL"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 887,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("input", {
+							type: "url",
+							autoFocus: !0,
+							required: !0,
+							value: x,
+							onChange: (e) => S(e.target.value),
+							placeholder: "https://www.youtube.com/watch?v=...",
+							className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 890,
+							columnNumber: 15
+						}, void 0),
+						/* @__PURE__ */ z("div", {
+							className: "mt-2.5 flex justify-end",
+							children: /* @__PURE__ */ z("button", {
+								type: "submit",
+								className: "rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700",
+								children: "Embed Video"
+							}, void 0, !1, {
+								fileName: q,
+								lineNumber: 900,
+								columnNumber: 17
+							}, void 0)
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 899,
+							columnNumber: 15
+						}, void 0)
+					]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 883,
+					columnNumber: 13
+				}, void 0)]
+			}, void 0, !0, {
+				fileName: q,
+				lineNumber: 874,
+				columnNumber: 9
+			}, void 0),
+			r.blocks && t === "full" && /* @__PURE__ */ z(R, { children: [/* @__PURE__ */ z(J, {
+				title: "Horizontal divider",
+				onClick: () => e.chain().focus().setHorizontalRule().run(),
+				children: /* @__PURE__ */ z(ze, { className: "h-4 w-4" }, void 0, !1, {
+					fileName: q,
+					lineNumber: 918,
+					columnNumber: 13
+				}, void 0)
+			}, void 0, !1, {
+				fileName: q,
+				lineNumber: 914,
+				columnNumber: 11
+			}, void 0), /* @__PURE__ */ z(J, {
+				title: "Print page break",
+				onClick: () => e.chain().focus().insertPageBreak().run(),
+				children: /* @__PURE__ */ z($e, { className: "h-4 w-4" }, void 0, !1, {
+					fileName: q,
+					lineNumber: 924,
+					columnNumber: 13
+				}, void 0)
+			}, void 0, !1, {
+				fileName: q,
+				lineNumber: 920,
+				columnNumber: 11
+			}, void 0)] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 913,
+				columnNumber: 9
+			}, void 0),
+			r.symbolsAndEmoji && t === "full" && /* @__PURE__ */ z(R, { children: [
+				/* @__PURE__ */ z(Y, {}, void 0, !1, {
+					fileName: q,
+					lineNumber: 932,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ z(J, {
+						title: "Insert special character",
+						active: p === "symbols",
+						onClick: () => T("symbols"),
+						children: /* @__PURE__ */ z(Be, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 939,
+							columnNumber: 15
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 934,
+						columnNumber: 13
+					}, void 0), p === "symbols" && /* @__PURE__ */ z("div", {
+						className: "absolute top-9 right-0 z-40 w-64 rounded-xl border border-[#E4E7EC] bg-white p-2.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: [/* @__PURE__ */ z("p", {
+							className: "mb-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400",
+							children: "Special Symbols"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 943,
+							columnNumber: 17
+						}, void 0), /* @__PURE__ */ z("div", {
+							className: "grid grid-cols-8 gap-1",
+							children: sn.map((t) => /* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => {
+									e.chain().focus().insertContent(t).run(), m(null);
+								},
+								className: "flex h-7 w-7 items-center justify-center rounded-md text-sm text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
+								children: t
+							}, t, !1, {
+								fileName: q,
+								lineNumber: 948,
+								columnNumber: 21
+							}, void 0))
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 946,
+							columnNumber: 17
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: q,
+						lineNumber: 942,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 933,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ z(J, {
+						title: "Insert emoji",
+						active: p === "emoji",
+						onClick: () => T("emoji"),
+						children: /* @__PURE__ */ z(et, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: q,
+							lineNumber: 971,
+							columnNumber: 15
+						}, void 0)
+					}, void 0, !1, {
+						fileName: q,
+						lineNumber: 966,
+						columnNumber: 13
+					}, void 0), p === "emoji" && /* @__PURE__ */ z("div", {
+						className: "absolute top-9 right-0 z-40 w-60 rounded-xl border border-[#E4E7EC] bg-white p-2.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: [/* @__PURE__ */ z("p", {
+							className: "mb-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400",
+							children: "Emoji"
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 975,
+							columnNumber: 17
+						}, void 0), /* @__PURE__ */ z("div", {
+							className: "grid grid-cols-8 gap-1",
+							children: cn.map((t) => /* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => {
+									e.chain().focus().insertContent(t).run(), m(null);
+								},
+								className: "flex h-7 w-7 items-center justify-center rounded-md text-base hover:bg-slate-100 dark:hover:bg-slate-800",
+								children: t
+							}, t, !1, {
+								fileName: q,
+								lineNumber: 980,
+								columnNumber: 21
+							}, void 0))
+						}, void 0, !1, {
+							fileName: q,
+							lineNumber: 978,
+							columnNumber: 17
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: q,
+						lineNumber: 974,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: q,
+					lineNumber: 965,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z(J, {
+					title: "Insert current date",
+					onClick: () => e.chain().focus().insertContent((/* @__PURE__ */ new Date()).toLocaleDateString("en-US", {
+						year: "numeric",
+						month: "long",
+						day: "numeric"
+					})).run(),
+					children: /* @__PURE__ */ z(ue, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 1013,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 997,
+					columnNumber: 11
+				}, void 0)
+			] }, void 0, !0, {
+				fileName: q,
+				lineNumber: 931,
+				columnNumber: 9
+			}, void 0),
+			(r.findAndReplace || r.fullscreen) && /* @__PURE__ */ z("div", {
+				className: "ml-auto flex items-center gap-0.5 pl-2",
+				children: [r.findAndReplace && !O && /* @__PURE__ */ z(J, {
+					title: "Find & Replace (Ctrl/Cmd+F)",
+					active: s,
+					onClick: l,
+					children: /* @__PURE__ */ z(Qe, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 1027,
+						columnNumber: 15
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 1022,
+					columnNumber: 13
+				}, void 0), r.fullscreen && /* @__PURE__ */ z(J, {
+					title: i ? "Exit fullscreen (Esc)" : "Fullscreen focus mode",
+					active: i,
+					onClick: c,
+					children: i ? /* @__PURE__ */ z(Re, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 1037,
+						columnNumber: 17
+					}, void 0) : /* @__PURE__ */ z(Ie, { className: "h-4 w-4" }, void 0, !1, {
+						fileName: q,
+						lineNumber: 1039,
+						columnNumber: 17
+					}, void 0)
+				}, void 0, !1, {
+					fileName: q,
+					lineNumber: 1031,
+					columnNumber: 13
+				}, void 0)]
+			}, void 0, !0, {
+				fileName: q,
+				lineNumber: 1020,
+				columnNumber: 9
+			}, void 0)
+		]
+	}, void 0, !0, {
+		fileName: q,
+		lineNumber: 254,
+		columnNumber: 5
+	}, void 0);
+}, X = "/app/applet/src/components/editor/components/FindReplaceBar.tsx", un = ({ editor: e, onClose: t }) => {
+	let r = a(null), [i, s] = o(""), [c, l] = o(""), [u, d] = o(!1), [, f] = o(0);
+	n(() => {
+		r.current?.focus();
+		let t = () => f((e) => e + 1);
+		return e.on("transaction", t), () => {
+			e.off("transaction", t), e.commands.clearSearch();
+		};
+	}, [e]);
+	let p = e.storage.searchAndReplace, m = p?.results.length ?? 0, h = m > 0 ? (p?.currentIndex ?? 0) + 1 : 0, g = (t) => {
+		s(t), e.commands.setSearchTerm(t);
+	}, _ = (t) => {
+		l(t), e.commands.setReplaceTerm(t);
+	};
+	return /* @__PURE__ */ z("div", {
+		className: "no-print flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EC] bg-[#F7F8FA] px-4 py-2 dark:border-[#232B3D] dark:bg-[#171E2E]",
+		onKeyDown: (e) => {
+			e.key === "Escape" && (e.preventDefault(), t());
+		},
+		children: [/* @__PURE__ */ z("div", {
+			className: "flex flex-wrap items-center gap-2",
+			children: [
+				/* @__PURE__ */ z("div", {
+					className: "flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1 dark:border-[#232B3D] dark:bg-[#121723]",
+					children: [
+						/* @__PURE__ */ z(Qe, { className: "h-3.5 w-3.5 text-slate-400" }, void 0, !1, {
+							fileName: X,
+							lineNumber: 69,
+							columnNumber: 11
+						}, void 0),
+						/* @__PURE__ */ z("input", {
+							ref: r,
+							type: "text",
+							value: i,
+							onChange: (e) => g(e.target.value),
+							onKeyDown: (t) => {
+								t.key === "Enter" && (t.preventDefault(), t.shiftKey ? e.commands.prevSearchResult() : e.commands.nextSearchResult());
+							},
+							placeholder: "Find in document...",
+							className: "w-40 bg-transparent text-xs text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+						}, void 0, !1, {
+							fileName: X,
+							lineNumber: 70,
+							columnNumber: 11
+						}, void 0),
+						/* @__PURE__ */ z("span", {
+							className: "font-mono text-[11px] tabular-nums text-slate-400",
+							children: [
+								h,
+								"/",
+								m
+							]
+						}, void 0, !0, {
+							fileName: X,
+							lineNumber: 88,
+							columnNumber: 11
+						}, void 0)
+					]
+				}, void 0, !0, {
+					fileName: X,
+					lineNumber: 68,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => {
+						let t = !u;
+						d(t), e.commands.setCaseSensitive(t);
+					},
+					title: "Match case",
+					className: `flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-colors ${u ? "border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "border-[#E4E7EC] bg-white text-slate-600 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-300"}`,
+					children: /* @__PURE__ */ z(de, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: X,
+						lineNumber: 104,
+						columnNumber: 11
+					}, void 0)
+				}, void 0, !1, {
+					fileName: X,
+					lineNumber: 94,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "flex items-center rounded-lg border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]",
+					children: [/* @__PURE__ */ z("button", {
+						type: "button",
+						disabled: m === 0,
+						onClick: () => e.commands.prevSearchResult(),
+						title: "Previous match (Shift+Enter)",
+						className: "flex h-7 w-7 items-center justify-center text-slate-600 hover:text-slate-900 disabled:opacity-40 dark:text-slate-300 dark:hover:text-white",
+						children: /* @__PURE__ */ z(ge, { className: "h-3.5 w-3.5" }, void 0, !1, {
+							fileName: X,
+							lineNumber: 115,
+							columnNumber: 13
+						}, void 0)
+					}, void 0, !1, {
+						fileName: X,
+						lineNumber: 108,
+						columnNumber: 11
+					}, void 0), /* @__PURE__ */ z("button", {
+						type: "button",
+						disabled: m === 0,
+						onClick: () => e.commands.nextSearchResult(),
+						title: "Next match (Enter)",
+						className: "flex h-7 w-7 items-center justify-center border-l border-[#E4E7EC] text-slate-600 hover:text-slate-900 disabled:opacity-40 dark:border-[#232B3D] dark:text-slate-300 dark:hover:text-white",
+						children: /* @__PURE__ */ z(pe, { className: "h-3.5 w-3.5" }, void 0, !1, {
+							fileName: X,
+							lineNumber: 124,
+							columnNumber: 13
+						}, void 0)
+					}, void 0, !1, {
+						fileName: X,
+						lineNumber: 117,
+						columnNumber: 11
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: X,
+					lineNumber: 107,
+					columnNumber: 9
+				}, void 0),
+				e.isEditable && /* @__PURE__ */ z(R, { children: [
+					/* @__PURE__ */ z("div", {
+						className: "flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1 dark:border-[#232B3D] dark:bg-[#121723]",
+						children: [/* @__PURE__ */ z(Je, { className: "h-3.5 w-3.5 text-slate-400" }, void 0, !1, {
+							fileName: X,
+							lineNumber: 132,
+							columnNumber: 15
+						}, void 0), /* @__PURE__ */ z("input", {
+							type: "text",
+							value: c,
+							onChange: (e) => _(e.target.value),
+							placeholder: "Replace with...",
+							className: "w-36 bg-transparent text-xs text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+						}, void 0, !1, {
+							fileName: X,
+							lineNumber: 133,
+							columnNumber: 15
+						}, void 0)]
+					}, void 0, !0, {
+						fileName: X,
+						lineNumber: 131,
+						columnNumber: 13
+					}, void 0),
+					/* @__PURE__ */ z("button", {
+						type: "button",
+						disabled: m === 0,
+						onClick: () => e.commands.replaceCurrent(),
+						className: "h-7 rounded-lg border border-[#E4E7EC] bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+						children: "Replace"
+					}, void 0, !1, {
+						fileName: X,
+						lineNumber: 142,
+						columnNumber: 13
+					}, void 0),
+					/* @__PURE__ */ z("button", {
+						type: "button",
+						disabled: m === 0,
+						onClick: () => e.commands.replaceAll(),
+						className: "h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40 whitespace-nowrap",
+						children: "Replace All"
+					}, void 0, !1, {
+						fileName: X,
+						lineNumber: 150,
+						columnNumber: 13
+					}, void 0)
+				] }, void 0, !0, {
+					fileName: X,
+					lineNumber: 130,
+					columnNumber: 11
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: X,
+			lineNumber: 66,
+			columnNumber: 7
+		}, void 0), /* @__PURE__ */ z("button", {
+			type: "button",
+			onClick: t,
+			"aria-label": "Close find and replace",
+			className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white",
+			children: /* @__PURE__ */ z(mt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+				fileName: X,
+				lineNumber: 168,
+				columnNumber: 9
+			}, void 0)
+		}, void 0, !1, {
+			fileName: X,
+			lineNumber: 162,
+			columnNumber: 7
+		}, void 0)]
+	}, void 0, !0, {
+		fileName: X,
+		lineNumber: 57,
+		columnNumber: 5
+	}, void 0);
+}, Z = "/app/applet/src/components/editor/components/FloatingMenus.tsx", dn = ({ editor: e, containerRef: t }) => {
+	let [r, i] = o(null), [a, s] = o(!1), [c, l] = o(""), [u, d] = o(null);
+	return n(() => {
+		let n = () => {
+			if (!e.isEditable || !e.isFocused) {
+				a || i(null);
+				return;
+			}
+			let { selection: n } = e.state;
+			if (n.empty || e.isActive("codeBlock") || e.isActive("dynamicImage")) {
+				a || i(null);
+				return;
+			}
+			let r = t.current;
+			if (r) try {
+				let t = e.view.coordsAtPos(n.from), a = e.view.coordsAtPos(n.to), o = r.getBoundingClientRect(), s = (t.left + a.left) / 2 - o.left, c = t.top - o.top - 48, l = Math.max(150, Math.min(o.width - 150, s));
+				i({
+					top: Math.max(8, c),
+					left: l
+				});
+			} catch {
+				i(null);
+			}
+		};
+		return e.on("selectionUpdate", n), e.on("transaction", n), e.on("blur", () => {
+			setTimeout(() => {
+				a || i(null);
+			}, 140);
+		}), () => {
+			e.off("selectionUpdate", n), e.off("transaction", n);
+		};
+	}, [
+		e,
+		t,
+		a
+	]), r ? /* @__PURE__ */ z("div", {
+		style: {
+			top: r.top,
+			left: r.left
+		},
+		onMouseDown: (e) => e.preventDefault(),
+		className: "no-print absolute z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-xl backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95",
+		children: a ? /* @__PURE__ */ z("form", {
+			onSubmit: (t) => {
+				if (t.preventDefault(), d(null), !c.trim()) {
+					e.chain().focus().unsetLink().run(), s(!1);
+					return;
+				}
+				let n = B(c);
+				n ? (e.chain().focus().extendMarkRange("link").setLink({ href: n }).run(), s(!1)) : d("Invalid URL");
+			},
+			className: "flex items-center gap-1 px-1",
+			children: [
+				/* @__PURE__ */ z("input", {
+					type: "text",
+					autoFocus: !0,
+					value: c,
+					onChange: (e) => {
+						l(e.target.value), d(null);
+					},
+					placeholder: "https://...",
+					className: "h-7 w-44 rounded-md border border-[#E4E7EC] bg-white px-2 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 132,
+					columnNumber: 11
+				}, void 0),
+				u && /* @__PURE__ */ z("span", {
+					className: "text-[11px] text-red-500",
+					children: u
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 143,
+					columnNumber: 25
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "submit",
+					className: "flex h-7 w-7 items-center justify-center rounded-md bg-[#2563EB] text-white hover:bg-blue-700",
+					title: "Apply link",
+					children: /* @__PURE__ */ z(M, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 149,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 144,
+					columnNumber: 11
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => s(!1),
+					className: "flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800",
+					children: /* @__PURE__ */ z(mt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 156,
+						columnNumber: 13
+					}, void 0)
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 151,
+					columnNumber: 11
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: Z,
+			lineNumber: 131,
+			columnNumber: 9
+		}, void 0) : /* @__PURE__ */ z(R, { children: [
+			[
+				{
+					label: "Bold",
+					icon: le,
+					active: e.isActive("bold"),
+					action: () => e.chain().focus().toggleBold().run()
+				},
+				{
+					label: "Italic",
+					icon: je,
+					active: e.isActive("italic"),
+					action: () => e.chain().focus().toggleItalic().run()
+				},
+				{
+					label: "Underline",
+					icon: lt,
+					active: e.isActive("underline"),
+					action: () => e.chain().focus().toggleUnderline().run()
+				},
+				{
+					label: "Strikethrough",
+					icon: it,
+					active: e.isActive("strike"),
+					action: () => e.chain().focus().toggleStrike().run()
+				},
+				{
+					label: "Inline code",
+					icon: N,
+					active: e.isActive("code"),
+					action: () => e.chain().focus().toggleCode().run()
+				},
+				{
+					label: "Highlight",
+					icon: Ee,
+					active: e.isActive("highlight"),
+					action: () => e.chain().focus().toggleHighlight({ color: "#FEF08A" }).run()
+				}
+			].map((e) => {
+				let t = e.icon;
+				return /* @__PURE__ */ z("button", {
+					type: "button",
+					title: e.label,
+					onClick: e.action,
+					className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${e.active ? "bg-[#2563EB] text-white" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
+					children: /* @__PURE__ */ z(t, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 213,
+						columnNumber: 17
+					}, void 0)
+				}, e.label, !1, {
+					fileName: Z,
+					lineNumber: 202,
+					columnNumber: 15
+				}, void 0);
+			}),
+			/* @__PURE__ */ z("div", { className: "mx-0.5 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
+				fileName: Z,
+				lineNumber: 218,
+				columnNumber: 11
+			}, void 0),
+			/* @__PURE__ */ z("button", {
+				type: "button",
+				title: "Add or edit link",
+				onClick: () => {
+					let t = e.getAttributes("link").href || "";
+					l(t), d(null), s(!0);
+				},
+				className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${e.isActive("link") ? "bg-[#2563EB] text-white" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
+				children: /* @__PURE__ */ z(Ne, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					fileName: Z,
+					lineNumber: 235,
+					columnNumber: 13
+				}, void 0)
+			}, void 0, !1, {
+				fileName: Z,
+				lineNumber: 220,
+				columnNumber: 11
+			}, void 0),
+			/* @__PURE__ */ z("button", {
+				type: "button",
+				title: "Heading 2",
+				onClick: () => e.chain().focus().toggleHeading({ level: 2 }).run(),
+				className: `flex h-7 items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors ${e.isActive("heading", { level: 2 }) ? "bg-[#2563EB] text-white" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
+				children: "H2"
+			}, void 0, !1, {
+				fileName: Z,
+				lineNumber: 238,
+				columnNumber: 11
+			}, void 0)
+		] }, void 0, !0, {
+			fileName: Z,
+			lineNumber: 160,
+			columnNumber: 9
+		}, void 0)
+	}, void 0, !1, {
+		fileName: Z,
+		lineNumber: 125,
+		columnNumber: 5
+	}, void 0) : null;
+}, fn = [
+	{
+		label: "Clear",
+		value: ""
+	},
+	{
+		label: "Slate",
+		value: "rgba(148, 163, 184, 0.16)"
+	},
+	{
+		label: "Blue",
+		value: "rgba(37, 99, 235, 0.12)"
+	},
+	{
+		label: "Emerald",
+		value: "rgba(22, 163, 74, 0.12)"
+	},
+	{
+		label: "Amber",
+		value: "rgba(217, 119, 6, 0.14)"
+	},
+	{
+		label: "Rose",
+		value: "rgba(225, 29, 72, 0.12)"
+	}
+], pn = ({ editor: e }) => {
+	let [t, n] = o(!1);
+	return !e.isEditable || !e.isActive("table") ? null : /* @__PURE__ */ z("div", {
+		className: "no-print flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EC] bg-blue-50/70 px-4 py-1.5 dark:border-[#232B3D] dark:bg-blue-950/30",
+		children: [/* @__PURE__ */ z("div", {
+			className: "flex flex-wrap items-center gap-1",
+			children: [
+				/* @__PURE__ */ z("span", {
+					className: "mr-1.5 text-xs font-semibold text-[#2563EB] dark:text-blue-400",
+					children: "Table"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 277,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().addRowBefore().run(),
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: [/* @__PURE__ */ z(Ze, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 286,
+						columnNumber: 11
+					}, void 0), " +Row Above"]
+				}, void 0, !0, {
+					fileName: Z,
+					lineNumber: 281,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().addRowAfter().run(),
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: "+Row Below"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 288,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().deleteRow().run(),
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: "−Row"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 295,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", { className: "mx-1 h-4 w-px bg-blue-200 dark:bg-slate-700" }, void 0, !1, {
+					fileName: Z,
+					lineNumber: 303,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().addColumnBefore().run(),
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: [/* @__PURE__ */ z(ve, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 310,
+						columnNumber: 11
+					}, void 0), " +Col Left"]
+				}, void 0, !0, {
+					fileName: Z,
+					lineNumber: 305,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().addColumnAfter().run(),
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: "+Col Right"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 312,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().deleteColumn().run(),
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: "−Col"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 319,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", { className: "mx-1 h-4 w-px bg-blue-200 dark:bg-slate-700" }, void 0, !1, {
+					fileName: Z,
+					lineNumber: 327,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().mergeCells().run(),
+					disabled: !e.can().mergeCells(),
+					title: "Merge selected cells",
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: [/* @__PURE__ */ z(Le, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 336,
+						columnNumber: 11
+					}, void 0), " Merge"]
+				}, void 0, !0, {
+					fileName: Z,
+					lineNumber: 329,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().splitCell().run(),
+					disabled: !e.can().splitCell(),
+					title: "Split merged cell",
+					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: [/* @__PURE__ */ z(tt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 345,
+						columnNumber: 11
+					}, void 0), " Split"]
+				}, void 0, !0, {
+					fileName: Z,
+					lineNumber: 338,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("button", {
+					type: "button",
+					onClick: () => e.chain().focus().toggleHeaderRow().run(),
+					className: "h-7 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+					children: "Header Row"
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 347,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "relative",
+					children: [/* @__PURE__ */ z("button", {
+						type: "button",
+						onClick: () => n((e) => !e),
+						className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
+						children: [/* @__PURE__ */ z(Ve, { className: "h-3.5 w-3.5" }, void 0, !1, {
+							fileName: Z,
+							lineNumber: 362,
+							columnNumber: 13
+						}, void 0), " Cell Fill"]
+					}, void 0, !0, {
+						fileName: Z,
+						lineNumber: 357,
+						columnNumber: 11
+					}, void 0), t && /* @__PURE__ */ z("div", {
+						className: "absolute top-8 left-0 z-30 flex items-center gap-1 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-lg dark:border-[#232B3D] dark:bg-[#171E2E]",
+						children: fn.map((t) => /* @__PURE__ */ z("button", {
+							type: "button",
+							title: t.label,
+							onClick: () => {
+								e.chain().focus().setCellAttribute("backgroundColor", t.value || null).run(), n(!1);
+							},
+							className: "h-6 w-6 rounded-md border border-[#CBD2DF] dark:border-[#33415C]",
+							style: { backgroundColor: t.value || "transparent" }
+						}, t.label, !1, {
+							fileName: Z,
+							lineNumber: 367,
+							columnNumber: 17
+						}, void 0))
+					}, void 0, !1, {
+						fileName: Z,
+						lineNumber: 365,
+						columnNumber: 13
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: Z,
+					lineNumber: 356,
+					columnNumber: 9
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: Z,
+			lineNumber: 276,
+			columnNumber: 7
+		}, void 0), /* @__PURE__ */ z("button", {
+			type: "button",
+			onClick: () => e.chain().focus().deleteTable().run(),
+			className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15 whitespace-nowrap",
+			children: [/* @__PURE__ */ z(ct, { className: "h-3.5 w-3.5" }, void 0, !1, {
+				fileName: Z,
+				lineNumber: 393,
+				columnNumber: 9
+			}, void 0), " Delete Table"]
+		}, void 0, !0, {
+			fileName: Z,
+			lineNumber: 388,
+			columnNumber: 7
+		}, void 0)]
+	}, void 0, !0, {
+		fileName: Z,
+		lineNumber: 275,
+		columnNumber: 5
+	}, void 0);
+}, mn = [
+	{
+		id: "h1",
+		label: "Heading 1",
+		description: "Primary document title",
+		keywords: "title heading h1",
+		icon: we,
+		action: (e) => e.chain().focus().setHeading({ level: 1 }).run()
+	},
+	{
+		id: "h2",
+		label: "Heading 2",
+		description: "Major section heading",
+		keywords: "section heading h2",
+		icon: Te,
+		action: (e) => e.chain().focus().setHeading({ level: 2 }).run()
+	},
+	{
+		id: "h3",
+		label: "Heading 3",
+		description: "Subsection heading",
+		keywords: "sub heading h3",
+		icon: F,
+		action: (e) => e.chain().focus().setHeading({ level: 3 }).run()
+	},
+	{
+		id: "image",
+		label: "Dynamic Image",
+		description: "Upload, URL, or sample gallery with crop & resize",
+		keywords: "image photo picture media figure",
+		icon: I,
+		action: (e, t) => t()
+	},
+	{
+		id: "table",
+		label: "Table (3 × 3)",
+		description: "Structured data table with header row",
+		keywords: "table grid spreadsheet",
+		icon: st,
+		action: (e) => e.chain().focus().insertTable({
+			rows: 3,
+			cols: 3,
+			withHeaderRow: !0
+		}).run()
+	},
+	{
+		id: "bullet",
+		label: "Bullet List",
+		description: "Unordered list of items",
+		keywords: "list bullet ul",
+		icon: Pe,
+		action: (e) => e.chain().focus().toggleBulletList().run()
+	},
+	{
+		id: "ordered",
+		label: "Numbered List",
+		description: "Sequential numbered list",
+		keywords: "list ordered number ol",
+		icon: Fe,
+		action: (e) => e.chain().focus().toggleOrderedList().run()
+	},
+	{
+		id: "checklist",
+		label: "Task Checklist",
+		description: "Interactive to-do checkboxes",
+		keywords: "task todo checklist checkbox",
+		icon: fe,
+		action: (e) => e.chain().focus().toggleTaskList().run()
+	},
+	{
+		id: "code",
+		label: "Code Block",
+		description: "Syntax-highlighted fenced code block",
+		keywords: "code snippet pre syntax",
+		icon: _e,
+		action: (e) => e.chain().focus().toggleCodeBlock().run()
+	},
+	{
+		id: "quote",
+		label: "Blockquote",
+		description: "Editorial pull quote",
+		keywords: "quote citation blockquote",
+		icon: We,
+		action: (e) => e.chain().focus().toggleBlockquote().run()
+	},
+	{
+		id: "callout-info",
+		label: "Info Callout",
+		description: "Highlighted informational note",
+		keywords: "callout info notice box",
+		icon: Ae,
+		action: (e) => e.chain().focus().setCallout("info").run()
+	},
+	{
+		id: "callout-tip",
+		label: "Tip Callout",
+		description: "Helpful best-practice tip",
+		keywords: "callout tip advice",
+		icon: Me,
+		action: (e) => e.chain().focus().setCallout("tip").run()
+	},
+	{
+		id: "callout-warning",
+		label: "Warning Callout",
+		description: "Important caution or alert",
+		keywords: "callout warning alert caution",
+		icon: oe,
+		action: (e) => e.chain().focus().setCallout("warning").run()
+	},
+	{
+		id: "toggle",
+		label: "Collapsible Toggle",
+		description: "Expandable details block",
+		keywords: "toggle details accordion collapse",
+		icon: he,
+		action: (e) => e.chain().focus().insertToggleBlock().run()
+	},
+	{
+		id: "divider",
+		label: "Divider",
+		description: "Horizontal hairline rule",
+		keywords: "hr divider line separator",
+		icon: ze,
+		action: (e) => e.chain().focus().setHorizontalRule().run()
+	},
+	{
+		id: "pagebreak",
+		label: "Page Break",
+		description: "Force a new page when printing to PDF",
+		keywords: "page break print pdf",
+		icon: $e,
+		action: (e) => e.chain().focus().insertPageBreak().run()
+	},
+	{
+		id: "date",
+		label: "Today’s Date",
+		description: "Insert formatted current date",
+		keywords: "date today timestamp time",
+		icon: ue,
+		action: (e) => e.chain().focus().insertContent((/* @__PURE__ */ new Date()).toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "long",
+			day: "numeric"
+		})).run()
+	}
+], hn = ({ editor: e, containerRef: t, enabled: r, onOpenImageModal: s }) => {
+	let [c, l] = o(null), [u, d] = o(0), f = a(c);
+	f.current = c;
+	let p = i(() => {
+		if (!c) return [];
+		let e = c.query.toLowerCase();
+		return e ? mn.filter((t) => t.label.toLowerCase().includes(e) || t.keywords.toLowerCase().includes(e)) : mn;
+	}, [c]), m = a(p);
+	m.current = p;
+	let h = a(u);
+	h.current = u;
+	let g = (t) => {
+		let n = f.current;
+		n && (e.chain().focus().deleteRange(n.range).run(), t.action(e, s), l(null));
+	};
+	return n(() => {
+		if (!r) {
+			l(null);
+			return;
+		}
+		let n = () => {
+			if (!e.isEditable || !e.isFocused) {
+				l(null);
+				return;
+			}
+			let { selection: n } = e.state;
+			if (!n.empty || e.isActive("codeBlock")) {
+				l(null);
+				return;
+			}
+			let { $from: r } = n, i = r.parent.textBetween(0, r.parentOffset, void 0, "￼").match(/(?:^|\s)\/([a-zA-Z0-9-]*)$/);
+			if (!i) {
+				l(null);
+				return;
+			}
+			let a = i[1] || "", o = r.pos - a.length - 1, s = t.current;
+			if (s) try {
+				let t = e.view.coordsAtPos(r.pos), n = s.getBoundingClientRect(), i = Math.max(12, Math.min(n.width - 280, t.left - n.left)), c = t.bottom - n.top + 8;
+				l({
+					query: a,
+					range: {
+						from: o,
+						to: r.pos
+					},
+					top: c,
+					left: i
+				}), d(0);
+			} catch {
+				l(null);
+			}
+		}, i = e.view.dom, a = (e) => {
+			if (f.current && m.current.length !== 0) {
+				if (e.key === "ArrowDown") e.preventDefault(), d((e) => (e + 1) % m.current.length);
+				else if (e.key === "ArrowUp") e.preventDefault(), d((e) => (e - 1 + m.current.length) % m.current.length);
+				else if (e.key === "Enter") {
+					e.preventDefault();
+					let t = m.current[h.current];
+					t && g(t);
+				} else e.key === "Escape" && (e.preventDefault(), l(null));
+			}
+		};
+		return e.on("selectionUpdate", n), e.on("update", n), i.addEventListener("keydown", a, !0), () => {
+			e.off("selectionUpdate", n), e.off("update", n), i.removeEventListener("keydown", a, !0);
+		};
+	}, [
+		e,
+		t,
+		r
+	]), !c || p.length === 0 ? null : /* @__PURE__ */ z("div", {
+		style: {
+			top: c.top,
+			left: c.left
+		},
+		onMouseDown: (e) => e.preventDefault(),
+		className: "no-print absolute z-40 max-h-72 w-68 overflow-y-auto rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-2xl dark:border-[#232B3D] dark:bg-[#171E2E]",
+		children: [/* @__PURE__ */ z("div", {
+			className: "px-2 py-1 text-[11px] font-medium text-slate-400",
+			children: "Insert block"
+		}, void 0, !1, {
+			fileName: Z,
+			lineNumber: 697,
+			columnNumber: 7
+		}, void 0), p.map((e, t) => {
+			let n = e.icon;
+			return /* @__PURE__ */ z("button", {
+				type: "button",
+				onMouseEnter: () => d(t),
+				onClick: () => g(e),
+				className: `flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${t === u ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300" : "text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/70"}`,
+				children: [/* @__PURE__ */ z("span", {
+					className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E4E7EC] bg-white text-slate-600 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-300",
+					children: /* @__PURE__ */ z(n, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						fileName: Z,
+						lineNumber: 716,
+						columnNumber: 15
+					}, void 0)
+				}, void 0, !1, {
+					fileName: Z,
+					lineNumber: 715,
+					columnNumber: 13
+				}, void 0), /* @__PURE__ */ z("span", {
+					className: "min-w-0 flex-1",
+					children: [/* @__PURE__ */ z("span", {
+						className: "block truncate text-xs font-semibold",
+						children: e.label
+					}, void 0, !1, {
+						fileName: Z,
+						lineNumber: 719,
+						columnNumber: 15
+					}, void 0), /* @__PURE__ */ z("span", {
+						className: "block truncate text-[11px] text-slate-500 dark:text-slate-400",
+						children: e.description
+					}, void 0, !1, {
+						fileName: Z,
+						lineNumber: 720,
+						columnNumber: 15
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: Z,
+					lineNumber: 718,
+					columnNumber: 13
+				}, void 0)]
+			}, e.id, !0, {
+				fileName: Z,
+				lineNumber: 704,
+				columnNumber: 11
+			}, void 0);
+		})]
+	}, void 0, !0, {
+		fileName: Z,
+		lineNumber: 692,
+		columnNumber: 5
+	}, void 0);
+}, Q = "/app/applet/src/components/editor/components/ImageInsertModal.tsx", gn = ({ sampleGallery: e = [], onClose: t, onUploadFile: n, onInsert: r }) => {
+	let [i, s] = o("upload"), [c, l] = o(""), [u, d] = o(""), [f, p] = o(""), [m, h] = o(null), [g, _] = o(!1), [v, y] = o(!1), b = a(null), x = async (e) => {
+		let i = e?.[0];
+		if (i) {
+			if (!i.type.startsWith("image/")) h("Please select a valid image file (PNG, JPG, WebP, GIF).");
+			else {
+				y(!0), h(null);
+				try {
+					r({
+						src: await n(i),
+						alt: u.trim() || i.name.replace(/\.[^.]+$/, ""),
+						caption: f.trim(),
+						width: "85%",
+						align: "center"
+					}), t();
+				} catch (e) {
+					h(e instanceof Error ? e.message : "Upload failed");
+				} finally {
+					y(!1);
+				}
+			}
+		}
+	}, S = (e) => {
+		e.preventDefault();
+		let n = V(c);
+		n ? (r({
+			src: n,
+			alt: u.trim() || "Embedded image",
+			caption: f.trim(),
+			width: "85%",
+			align: "center"
+		}), t()) : h("Please enter a valid http:// or https:// image URL.");
+	};
+	return /* @__PURE__ */ z("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Insert dynamic image",
+		onClick: t,
+		children: /* @__PURE__ */ z("div", {
+			className: "w-full max-w-xl overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-2xl dark:border-[#232B3D] dark:bg-[#121723]",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ z("div", {
+					className: "flex items-center justify-between border-b border-[#E4E7EC] px-5 py-3.5 dark:border-[#232B3D]",
+					children: [/* @__PURE__ */ z("h3", {
+						className: "text-base font-semibold text-slate-900 dark:text-slate-100",
+						children: "Insert Dynamic Image"
+					}, void 0, !1, {
+						fileName: Q,
+						lineNumber: 85,
+						columnNumber: 11
+					}, void 0), /* @__PURE__ */ z("button", {
+						type: "button",
+						onClick: t,
+						className: "flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800",
+						"aria-label": "Close modal",
+						children: /* @__PURE__ */ z(mt, { className: "h-4 w-4" }, void 0, !1, {
+							fileName: Q,
+							lineNumber: 94,
+							columnNumber: 13
+						}, void 0)
+					}, void 0, !1, {
+						fileName: Q,
+						lineNumber: 88,
+						columnNumber: 11
+					}, void 0)]
+				}, void 0, !0, {
+					fileName: Q,
+					lineNumber: 84,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "flex items-center gap-1 border-b border-[#E4E7EC] bg-[#F7F8FA] px-5 py-2 dark:border-[#232B3D] dark:bg-[#171E2E]",
+					children: [
+						{
+							id: "upload",
+							label: "Upload File",
+							icon: ft
+						},
+						{
+							id: "url",
+							label: "Image URL",
+							icon: Ne
+						},
+						...e.length > 0 ? [{
+							id: "gallery",
+							label: "Sample Gallery",
+							icon: Oe
+						}] : []
+					].map((e) => {
+						let t = e.icon, n = i === e.id;
+						return /* @__PURE__ */ z("button", {
+							type: "button",
+							onClick: () => {
+								s(e.id), h(null);
+							},
+							className: `flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${n ? "bg-white text-slate-900 shadow-xs dark:bg-[#232B3D] dark:text-white" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"}`,
+							children: [/* @__PURE__ */ z(t, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								fileName: Q,
+								lineNumber: 125,
+								columnNumber: 17
+							}, void 0), e.label]
+						}, e.id, !0, {
+							fileName: Q,
+							lineNumber: 112,
+							columnNumber: 15
+						}, void 0);
+					})
+				}, void 0, !1, {
+					fileName: Q,
+					lineNumber: 99,
+					columnNumber: 9
+				}, void 0),
+				/* @__PURE__ */ z("div", {
+					className: "p-5",
+					children: [
+						i === "upload" && /* @__PURE__ */ z("div", {
+							className: "space-y-4",
+							children: [
+								/* @__PURE__ */ z("div", {
+									onDragOver: (e) => {
+										e.preventDefault(), _(!0);
+									},
+									onDragLeave: () => _(!1),
+									onDrop: (e) => {
+										e.preventDefault(), _(!1), x(e.dataTransfer.files);
+									},
+									onClick: () => b.current?.click(),
+									className: `flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${g ? "border-[#2563EB] bg-blue-50/60 dark:bg-blue-500/10" : "border-[#CBD2DF] bg-[#F7F8FA] hover:border-[#2563EB] dark:border-[#33415C] dark:bg-[#171E2E]"}`,
+									children: [
+										/* @__PURE__ */ z(ft, { className: "mb-3 h-7 w-7 text-[#2563EB]" }, void 0, !1, {
+											fileName: Q,
+											lineNumber: 153,
+											columnNumber: 17
+										}, void 0),
+										/* @__PURE__ */ z("p", {
+											className: "text-sm font-medium text-slate-900 dark:text-slate-100",
+											children: v ? "Processing upload..." : "Drop an image here, or click to browse"
+										}, void 0, !1, {
+											fileName: Q,
+											lineNumber: 154,
+											columnNumber: 17
+										}, void 0),
+										/* @__PURE__ */ z("p", {
+											className: "mt-1 text-xs text-slate-500 dark:text-slate-400",
+											children: "PNG, JPG, WebP, or GIF · Routes through your custom onImageUpload hook"
+										}, void 0, !1, {
+											fileName: Q,
+											lineNumber: 157,
+											columnNumber: 17
+										}, void 0),
+										/* @__PURE__ */ z("input", {
+											ref: b,
+											type: "file",
+											accept: "image/*",
+											className: "hidden",
+											onChange: (e) => x(e.target.files)
+										}, void 0, !1, {
+											fileName: Q,
+											lineNumber: 160,
+											columnNumber: 17
+										}, void 0)
+									]
+								}, void 0, !0, {
+									fileName: Q,
+									lineNumber: 135,
+									columnNumber: 15
+								}, void 0),
+								/* @__PURE__ */ z("div", {
+									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+									children: [/* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+										className: "mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400",
+										children: "Caption (optional)"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 171,
+										columnNumber: 19
+									}, void 0), /* @__PURE__ */ z("input", {
+										type: "text",
+										value: f,
+										onChange: (e) => p(e.target.value),
+										placeholder: "Figure caption...",
+										className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-100"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 174,
+										columnNumber: 19
+									}, void 0)] }, void 0, !0, {
+										fileName: Q,
+										lineNumber: 170,
+										columnNumber: 17
+									}, void 0), /* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+										className: "mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400",
+										children: "Alt text (optional)"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 183,
+										columnNumber: 19
+									}, void 0), /* @__PURE__ */ z("input", {
+										type: "text",
+										value: u,
+										onChange: (e) => d(e.target.value),
+										placeholder: "Accessible description...",
+										className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-100"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 186,
+										columnNumber: 19
+									}, void 0)] }, void 0, !0, {
+										fileName: Q,
+										lineNumber: 182,
+										columnNumber: 17
+									}, void 0)]
+								}, void 0, !0, {
+									fileName: Q,
+									lineNumber: 169,
+									columnNumber: 15
+								}, void 0),
+								m && /* @__PURE__ */ z("p", {
+									className: "text-xs text-red-500",
+									children: m
+								}, void 0, !1, {
+									fileName: Q,
+									lineNumber: 195,
+									columnNumber: 28
+								}, void 0)
+							]
+						}, void 0, !0, {
+							fileName: Q,
+							lineNumber: 134,
+							columnNumber: 13
+						}, void 0),
+						i === "url" && /* @__PURE__ */ z("form", {
+							onSubmit: S,
+							className: "space-y-4",
+							children: [
+								/* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+									className: "mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300",
+									children: "Image URL"
+								}, void 0, !1, {
+									fileName: Q,
+									lineNumber: 202,
+									columnNumber: 17
+								}, void 0), /* @__PURE__ */ z("input", {
+									type: "url",
+									required: !0,
+									value: c,
+									onChange: (e) => {
+										l(e.target.value), h(null);
+									},
+									placeholder: "https://example.com/photo.jpg",
+									className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-100"
+								}, void 0, !1, {
+									fileName: Q,
+									lineNumber: 205,
+									columnNumber: 17
+								}, void 0)] }, void 0, !0, {
+									fileName: Q,
+									lineNumber: 201,
+									columnNumber: 15
+								}, void 0),
+								V(c) && /* @__PURE__ */ z("div", {
+									className: "overflow-hidden rounded-xl border border-[#E4E7EC] bg-[#F7F8FA] p-2 dark:border-[#232B3D] dark:bg-[#171E2E]",
+									children: /* @__PURE__ */ z("img", {
+										src: V(c) || "",
+										alt: "URL preview",
+										referrerPolicy: "no-referrer",
+										className: "max-h-44 w-full rounded-lg object-contain"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 220,
+										columnNumber: 19
+									}, void 0)
+								}, void 0, !1, {
+									fileName: Q,
+									lineNumber: 219,
+									columnNumber: 17
+								}, void 0),
+								/* @__PURE__ */ z("div", {
+									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+									children: [/* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+										className: "mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400",
+										children: "Caption (optional)"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 231,
+										columnNumber: 19
+									}, void 0), /* @__PURE__ */ z("input", {
+										type: "text",
+										value: f,
+										onChange: (e) => p(e.target.value),
+										placeholder: "Figure caption...",
+										className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-100"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 234,
+										columnNumber: 19
+									}, void 0)] }, void 0, !0, {
+										fileName: Q,
+										lineNumber: 230,
+										columnNumber: 17
+									}, void 0), /* @__PURE__ */ z("div", { children: [/* @__PURE__ */ z("label", {
+										className: "mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400",
+										children: "Alt text"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 243,
+										columnNumber: 19
+									}, void 0), /* @__PURE__ */ z("input", {
+										type: "text",
+										value: u,
+										onChange: (e) => d(e.target.value),
+										placeholder: "Describe the image...",
+										className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-100"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 246,
+										columnNumber: 19
+									}, void 0)] }, void 0, !0, {
+										fileName: Q,
+										lineNumber: 242,
+										columnNumber: 17
+									}, void 0)]
+								}, void 0, !0, {
+									fileName: Q,
+									lineNumber: 229,
+									columnNumber: 15
+								}, void 0),
+								m && /* @__PURE__ */ z("p", {
+									className: "text-xs text-red-500",
+									children: m
+								}, void 0, !1, {
+									fileName: Q,
+									lineNumber: 256,
+									columnNumber: 28
+								}, void 0),
+								/* @__PURE__ */ z("div", {
+									className: "flex justify-end gap-2 pt-1",
+									children: [/* @__PURE__ */ z("button", {
+										type: "button",
+										onClick: t,
+										className: "h-9 rounded-lg border border-[#E4E7EC] px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800",
+										children: "Cancel"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 259,
+										columnNumber: 17
+									}, void 0), /* @__PURE__ */ z("button", {
+										type: "submit",
+										className: "flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white hover:bg-blue-700",
+										children: [/* @__PURE__ */ z(M, { className: "h-3.5 w-3.5" }, void 0, !1, {
+											fileName: Q,
+											lineNumber: 270,
+											columnNumber: 19
+										}, void 0), "Insert Image"]
+									}, void 0, !0, {
+										fileName: Q,
+										lineNumber: 266,
+										columnNumber: 17
+									}, void 0)]
+								}, void 0, !0, {
+									fileName: Q,
+									lineNumber: 258,
+									columnNumber: 15
+								}, void 0)
+							]
+						}, void 0, !0, {
+							fileName: Q,
+							lineNumber: 200,
+							columnNumber: 13
+						}, void 0),
+						i === "gallery" && /* @__PURE__ */ z("div", {
+							className: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+							children: e.map((e) => /* @__PURE__ */ z("button", {
+								type: "button",
+								onClick: () => {
+									r({
+										src: e.src,
+										alt: e.alt,
+										title: e.title,
+										caption: e.caption,
+										width: "85%",
+										align: "center"
+									}), t();
+								},
+								className: "group flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white text-left transition-colors hover:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E]",
+								children: [/* @__PURE__ */ z("div", {
+									className: "aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900",
+									children: /* @__PURE__ */ z("img", {
+										src: e.src,
+										alt: e.alt,
+										referrerPolicy: "no-referrer",
+										className: "h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 297,
+										columnNumber: 21
+									}, void 0)
+								}, void 0, !1, {
+									fileName: Q,
+									lineNumber: 296,
+									columnNumber: 19
+								}, void 0), /* @__PURE__ */ z("div", {
+									className: "p-2.5",
+									children: [/* @__PURE__ */ z("p", {
+										className: "text-xs font-semibold text-slate-900 dark:text-slate-100 truncate",
+										children: e.title
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 305,
+										columnNumber: 21
+									}, void 0), /* @__PURE__ */ z("p", {
+										className: "mt-0.5 text-[11px] text-slate-500 dark:text-slate-400",
+										children: e.category
+									}, void 0, !1, {
+										fileName: Q,
+										lineNumber: 308,
+										columnNumber: 21
+									}, void 0)]
+								}, void 0, !0, {
+									fileName: Q,
+									lineNumber: 304,
+									columnNumber: 19
+								}, void 0)]
+							}, e.id, !0, {
+								fileName: Q,
+								lineNumber: 280,
+								columnNumber: 17
+							}, void 0))
+						}, void 0, !1, {
+							fileName: Q,
+							lineNumber: 278,
+							columnNumber: 13
+						}, void 0)
+					]
+				}, void 0, !0, {
+					fileName: Q,
+					lineNumber: 132,
+					columnNumber: 9
+				}, void 0)
+			]
+		}, void 0, !0, {
+			fileName: Q,
+			lineNumber: 80,
+			columnNumber: 7
+		}, void 0)
+	}, void 0, !1, {
+		fileName: Q,
+		lineNumber: 73,
+		columnNumber: 5
+	}, void 0);
+}, $ = "/app/applet/src/components/editor/ProRichTextEditor.tsx", _n = ae(k);
+async function vn(e) {
+	return new Promise((t, n) => {
+		let r = new FileReader();
+		r.onload = () => t(String(r.result || "")), r.onerror = () => n(/* @__PURE__ */ Error("Failed to read local image")), r.readAsDataURL(e);
+	});
+}
+var yn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onChangeMarkdown: C, onStatsChange: w, onOutlineChange: k, onImageUpload: ae, sampleGallery: oe, toolbarMode: se = "full", readOnly: A = !1, placeholder: ce = "Write something extraordinary, or type \"/\" for commands...", maxCharacters: j = 0, enableSlashCommands: le = !0, enableBubbleMenu: ue = !0, enabledTools: de, minHeight: M = "540px", onNotify: fe, className: pe = "" }, me) {
+	let he = a(null), ge = a(ae);
+	ge.current = ae;
+	let N = a(fe);
+	N.current = fe;
+	let [_e, ve] = o(!1), [ye, be] = o(!1), [P, xe] = o(!1), [Se, Ce] = o(!1), [we, Te] = o(0), [F, Ee] = o({
+		words: 0,
+		characters: 0,
+		readingTimeMinutes: 1,
+		images: 0,
+		headings: 0
+	}), De = i(() => ({
+		...wt,
+		...de
+	}), [de]), I = t(async (e) => {
+		Te((e) => e + 1);
+		try {
+			return await (ge.current || vn)(e);
+		} finally {
+			Te((e) => Math.max(0, e - 1));
+		}
+	}, []), Oe = i(() => [
+		f.configure({
+			codeBlock: !1,
+			link: !1,
+			underline: !1
+		}),
+		p,
+		y,
+		h,
+		g,
+		_,
+		v,
+		b.configure({ multicolor: !0 }),
+		m.configure({ types: [
+			"heading",
+			"paragraph",
+			"blockquote"
+		] }),
+		x.configure({
+			openOnClick: !1,
+			autolink: !0,
+			validate: (e) => !!B(e),
+			HTMLAttributes: { rel: "noopener noreferrer" }
+		}),
+		S.configure({
+			resizable: !0,
+			HTMLAttributes: { class: "sk-table" }
+		}),
+		T,
+		Xt,
+		Yt,
+		E,
+		ee.configure({ nested: !0 }),
+		D,
+		te,
+		ie,
+		ne.configure({ placeholder: ({ node: e }) => e.type.name === "heading" ? `Heading ${e.attrs.level}` : ce }),
+		re.configure({ limit: j > 0 ? j : void 0 }),
+		O.extend({ addNodeView() {
+			return u(en);
+		} }).configure({ lowlight: _n }),
+		Bt.configure({
+			onImageUpload: (e) => I(e),
+			onNotify: (e, t) => N.current?.(e, t)
+		}),
+		Ut,
+		Gt,
+		Kt,
+		qt,
+		Jt,
+		Qt
+	], [
+		j,
+		ce,
+		I
+	]), ke = t((e) => {
+		let t = e.storage.characterCount?.words?.() ?? 0, n = e.storage.characterCount?.characters?.() ?? 0, r = [], i = 0;
+		e.state.doc.descendants((e, t) => {
+			if (e.type.name === "dynamicImage") i += 1;
+			else if (e.type.name === "heading") {
+				let n = e.textContent.trim();
+				n && r.push({
+					id: `heading-${t}`,
+					level: Number(e.attrs.level || 1),
+					text: n,
+					pos: t
+				});
+			}
+		});
+		let a = {
+			words: t,
+			characters: n,
+			readingTimeMinutes: Math.max(1, Math.ceil(t / 220)),
+			images: i,
+			headings: r.length
+		};
+		Ee(a), w?.(a), k?.(r);
+	}, [w, k]), L = d({
+		extensions: Oe,
+		content: e,
+		editable: !A,
+		editorProps: {
+			attributes: { class: "sk-prose focus:outline-none" },
+			handlePaste: (e, t) => {
+				if (A) return !1;
+				let n = Array.from(t.clipboardData?.files || []).filter((e) => e.type.startsWith("image/"));
+				return n.length !== 0 && (t.preventDefault(), n.forEach(async (e) => {
+					try {
+						let t = await I(e);
+						L?.chain().focus().insertDynamicImage({
+							src: t,
+							alt: e.name.replace(/\.[^.]+$/, "") || "Pasted image",
+							width: "80%",
+							align: "center"
+						}).run(), N.current?.("Pasted image uploaded and inserted", "success");
+					} catch (e) {
+						N.current?.(e instanceof Error ? e.message : "Failed to upload pasted image", "error");
+					}
+				}), !0);
+			},
+			handleDrop: (e, t, n, r) => {
+				if (A || r) return !1;
+				let i = Array.from(t.dataTransfer?.files || []).filter((e) => e.type.startsWith("image/"));
+				return i.length !== 0 && (t.preventDefault(), Ce(!1), i.forEach(async (e) => {
+					try {
+						let t = await I(e);
+						L?.chain().focus().insertDynamicImage({
+							src: t,
+							alt: e.name.replace(/\.[^.]+$/, "") || "Dropped image",
+							width: "80%",
+							align: "center"
+						}).run(), N.current?.("Dropped image uploaded and inserted", "success");
+					} catch (e) {
+						N.current?.(e instanceof Error ? e.message : "Failed to upload dropped image", "error");
+					}
+				}), !0);
+			}
+		},
+		onCreate: ({ editor: e }) => {
+			ke(e);
+			let t = e.getHTML();
+			c?.(t), l?.(e.getJSON()), C?.(Nt(t));
+		},
+		onUpdate: ({ editor: e }) => {
+			ke(e);
+			let t = e.getHTML();
+			c?.(t), l?.(e.getJSON()), C?.(Nt(t));
+		}
+	});
+	if (n(() => {
+		L && L.isEditable === A && L.setEditable(!A);
+	}, [L, A]), n(() => {
+		let e = (e) => {
+			(e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f" && De.findAndReplace ? L?.isFocused && (e.preventDefault(), be(!0)) : e.key === "Escape" && P && xe(!1);
+		};
+		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
+	}, [
+		L,
+		P,
+		De.findAndReplace
+	]), r(me, () => ({
+		getHTML: () => L?.getHTML() || "",
+		getSanitizedHTML: () => jt(L?.getHTML() || ""),
+		getJSON: () => L?.getJSON() || {
+			type: "doc",
+			content: []
+		},
+		getMarkdown: () => Nt(L?.getHTML() || ""),
+		setContent: (e) => {
+			L && (L.commands.setContent(e, { emitUpdate: !0 }), ke(L));
+		},
+		clear: () => {
+			L?.chain().focus().clearContent(!0).run();
+		},
+		focus: () => {
+			L?.commands.focus();
+		},
+		insertImage: (e) => {
+			L?.chain().focus().insertDynamicImage(e).run();
+		},
+		scrollToPos: (e) => {
+			if (L) try {
+				L.commands.setTextSelection(e + 1);
+				let t = L.view.domAtPos(e + 1).node;
+				(t instanceof Element ? t : t.parentElement)?.scrollIntoView({
+					behavior: "smooth",
+					block: "center"
+				});
+			} catch {}
+		}
+	}), [L, ke]), !L) return /* @__PURE__ */ z("div", { className: "h-[540px] w-full animate-pulse rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]" }, void 0, !1, {
+		fileName: $,
+		lineNumber: 388,
+		columnNumber: 7
+	}, this);
+	let Ae = j > 0 ? Math.min(100, F.characters / j * 100) : 0;
+	return /* @__PURE__ */ z("div", {
+		className: `flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723] ${P ? "fixed inset-0 z-50 rounded-none border-0" : ""} ${pe}`,
+		onDragEnter: (e) => {
+			!A && Array.from(e.dataTransfer.types).includes("Files") && Ce(!0);
+		},
+		onDragOver: (e) => {
+			!A && Array.from(e.dataTransfer.types).includes("Files") && e.preventDefault();
+		},
+		onDragLeave: (e) => {
+			e.currentTarget === e.target && Ce(!1);
+		},
+		onDrop: () => Ce(!1),
+		children: [
+			/* @__PURE__ */ z(ln, {
+				editor: L,
+				mode: se,
+				tools: De,
+				isFullscreen: P,
+				showFindReplace: ye,
+				onToggleFullscreen: () => xe((e) => !e),
+				onToggleFindReplace: () => be((e) => !e),
+				onOpenImageModal: () => ve(!0),
+				onNotify: fe
+			}, void 0, !1, {
+				fileName: $,
+				lineNumber: 417,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ z(pn, { editor: L }, void 0, !1, {
+				fileName: $,
+				lineNumber: 430,
+				columnNumber: 7
+			}, this),
+			ye && /* @__PURE__ */ z(un, {
+				editor: L,
+				onClose: () => be(!1)
+			}, void 0, !1, {
+				fileName: $,
+				lineNumber: 434,
+				columnNumber: 9
+			}, this),
+			/* @__PURE__ */ z("div", {
+				ref: he,
+				className: `relative flex-1 overflow-y-auto px-6 py-7 sm:px-10 sm:py-9 ${P ? "mx-auto w-full max-w-4xl" : ""}`,
+				style: { minHeight: P ? void 0 : M },
+				onClick: (e) => {
+					e.target === e.currentTarget && !A && L.commands.focus("end");
+				},
+				children: [
+					ue && !A && /* @__PURE__ */ z(dn, {
+						editor: L,
+						containerRef: he
+					}, void 0, !1, {
+						fileName: $,
+						lineNumber: 455,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ z(hn, {
+						editor: L,
+						containerRef: he,
+						enabled: le && !A,
+						onOpenImageModal: () => ve(!0)
+					}, void 0, !1, {
+						fileName: $,
+						lineNumber: 459,
+						columnNumber: 9
+					}, this),
+					/* @__PURE__ */ z(s, { editor: L }, void 0, !1, {
+						fileName: $,
+						lineNumber: 466,
+						columnNumber: 9
+					}, this),
+					Se && !A && /* @__PURE__ */ z("div", {
+						className: "pointer-events-none absolute inset-3 z-40 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#2563EB] bg-blue-50/85 backdrop-blur-[1px] dark:bg-blue-950/75",
+						children: [
+							/* @__PURE__ */ z(ft, { className: "mb-2 h-8 w-8 text-[#2563EB]" }, void 0, !1, {
+								fileName: $,
+								lineNumber: 471,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ z("p", {
+								className: "text-sm font-semibold text-slate-900 dark:text-white",
+								children: "Drop image anywhere to upload & insert"
+							}, void 0, !1, {
+								fileName: $,
+								lineNumber: 472,
+								columnNumber: 13
+							}, this),
+							/* @__PURE__ */ z("p", {
+								className: "mt-0.5 text-xs text-slate-600 dark:text-slate-300",
+								children: "Supports resize, crop, alignment, and editable captions"
+							}, void 0, !1, {
+								fileName: $,
+								lineNumber: 475,
+								columnNumber: 13
+							}, this)
+						]
+					}, void 0, !0, {
+						fileName: $,
+						lineNumber: 470,
+						columnNumber: 11
+					}, this)
+				]
+			}, void 0, !0, {
+				fileName: $,
+				lineNumber: 441,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ z("div", {
+				className: "no-print flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E7EC] bg-[#F7F8FA] px-4 py-2 text-xs text-slate-500 dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-400",
+				children: [/* @__PURE__ */ z("div", {
+					className: "flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums",
+					children: [
+						/* @__PURE__ */ z("span", { children: [F.words.toLocaleString(), " words"] }, void 0, !0, {
+							fileName: $,
+							lineNumber: 485,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ z("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}, void 0, !1, {
+							fileName: $,
+							lineNumber: 486,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ z("span", { children: [
+							F.characters.toLocaleString(),
+							j > 0 ? ` / ${j.toLocaleString()}` : "",
+							" chars"
+						] }, void 0, !0, {
+							fileName: $,
+							lineNumber: 487,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ z("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}, void 0, !1, {
+							fileName: $,
+							lineNumber: 491,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ z("span", { children: [F.readingTimeMinutes, " min read"] }, void 0, !0, {
+							fileName: $,
+							lineNumber: 492,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ z("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}, void 0, !1, {
+							fileName: $,
+							lineNumber: 493,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ z("span", { children: [
+							F.images,
+							" ",
+							F.images === 1 ? "image" : "images"
+						] }, void 0, !0, {
+							fileName: $,
+							lineNumber: 494,
+							columnNumber: 11
+						}, this),
+						we > 0 && /* @__PURE__ */ z(R, { children: [/* @__PURE__ */ z("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}, void 0, !1, {
+							fileName: $,
+							lineNumber: 499,
+							columnNumber: 15
+						}, this), /* @__PURE__ */ z("span", {
+							className: "font-sans font-medium text-[#2563EB] dark:text-blue-400",
+							children: [
+								"Uploading ",
+								we,
+								" ",
+								we === 1 ? "file" : "files",
+								"..."
+							]
+						}, void 0, !0, {
+							fileName: $,
+							lineNumber: 500,
+							columnNumber: 15
+						}, this)] }, void 0, !0, {
+							fileName: $,
+							lineNumber: 498,
+							columnNumber: 13
+						}, this)
+					]
+				}, void 0, !0, {
+					fileName: $,
+					lineNumber: 484,
+					columnNumber: 9
+				}, this), /* @__PURE__ */ z("div", {
+					className: "flex items-center gap-3 text-[11px]",
+					children: [j > 0 && /* @__PURE__ */ z("div", {
+						className: "flex items-center gap-2",
+						children: /* @__PURE__ */ z("div", {
+							className: "h-1.5 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800",
+							children: /* @__PURE__ */ z("div", {
+								className: `h-full transition-all ${Ae >= 95 ? "bg-red-500" : Ae >= 80 ? "bg-amber-500" : "bg-[#2563EB]"}`,
+								style: { width: `${Ae}%` }
+							}, void 0, !1, {
+								fileName: $,
+								lineNumber: 511,
+								columnNumber: 17
+							}, this)
+						}, void 0, !1, {
+							fileName: $,
+							lineNumber: 510,
+							columnNumber: 15
+						}, this)
+					}, void 0, !1, {
+						fileName: $,
+						lineNumber: 509,
+						columnNumber: 13
+					}, this), /* @__PURE__ */ z("span", { children: A ? "Read-only preview" : le ? "Type / for commands · Drag or paste images" : "Drag or paste images" }, void 0, !1, {
+						fileName: $,
+						lineNumber: 524,
+						columnNumber: 11
+					}, this)]
+				}, void 0, !0, {
+					fileName: $,
+					lineNumber: 507,
+					columnNumber: 9
+				}, this)]
+			}, void 0, !0, {
+				fileName: $,
+				lineNumber: 483,
+				columnNumber: 7
+			}, this),
+			_e && /* @__PURE__ */ z(gn, {
+				sampleGallery: oe,
+				onClose: () => ve(!1),
+				onUploadFile: I,
+				onInsert: (e) => {
+					L.chain().focus().insertDynamicImage(e).run(), N.current?.("Dynamic image inserted", "success");
+				}
+			}, void 0, !1, {
+				fileName: $,
+				lineNumber: 536,
+				columnNumber: 9
+			}, this)
+		]
+	}, void 0, !0, {
+		fileName: $,
+		lineNumber: 395,
+		columnNumber: 5
+	}, this);
+});
+export { wt as DEFAULT_ENABLED_TOOLS, yn as ProRichTextEditor, Mt as formatHtml, Nt as htmlToMarkdown, Dt as parseSafeVideoEmbedUrl, jt as sanitizeHtml, V as sanitizeImageUrl, B as sanitizeLinkUrl };
+
+//# sourceMappingURL=index.js.map

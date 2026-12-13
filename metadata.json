@@ -1,0 +1,6 @@
+{
+  "name": "ScribeKit — Reusable Rich Text Editor",
+  "description": "A professional, all-tools-supported reusable React rich text editor with dynamic image upload, drag-drop, resize, crop, alignment, captions, dual themes, live playground prop controls, and multi-format export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
