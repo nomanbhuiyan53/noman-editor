@@ -37,6 +37,7 @@ const externalPackages = [
 ];
 
 export default defineConfig({
+  publicDir: false,
   plugins: [
     react(),
     {

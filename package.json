@@ -34,6 +34,14 @@
     "README.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nomanbhuiyan53/noman-editor.git"
+  },
+  "homepage": "https://github.com/nomanbhuiyan53/noman-editor#readme",
+  "bugs": {
+    "url": "https://github.com/nomanbhuiyan53/noman-editor/issues"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -51,8 +59,6 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
-    "@tailwindcss/vite": "^4.3.3",
     "@tiptap/extension-character-count": "^3.35.2",
     "@tiptap/extension-code-block-lowlight": "^3.35.2",
     "@tiptap/extension-color": "^3.35.2",
@@ -75,29 +81,31 @@
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
-    "@types/dompurify": "^3.0.5",
-    "@types/turndown": "^5.0.6",
-    "@vitejs/plugin-react": "^6.1.1",
     "dompurify": "^3.5.1",
-    "dotenv": "^17.2.3",
-    "express": "^4.21.2",
     "lowlight": "^3.3.0",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
-    "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "turndown": "^7.2.5",
-    "vite": "^8.3.0"
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/dompurify": "^3.0.5",
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/turndown": "^5.0.6",
+    "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.4.21",
+    "dotenv": "^17.2.3",
     "esbuild": "^0.25.0",
+    "express": "^4.21.2",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "vite": "^8.3.0"
   }
 }
