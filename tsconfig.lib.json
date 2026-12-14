@@ -9,5 +9,5 @@
     "rootDir": "./src/components/editor"
   },
   "include": ["src/components/editor/**/*"],
-  "exclude": ["dist", "dist-lib", "node_modules"]
+  "exclude": ["dist", "dist-lib", "node_modules", "src/components/editor/lib-entry.ts"]
 }

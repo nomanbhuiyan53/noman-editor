@@ -3,7 +3,7 @@
  */
 export declare function sanitizeLinkUrl(raw: string): string | null;
 /**
- * Validates image src URLs (allows http/https, root-relative /src/assets, blob:, and safe data:image/*)
+ * Validates image src URLs (allows http/https, relative paths, blob:, and safe data:image/*)
  */
 export declare function sanitizeImageUrl(raw: string): string | null;
 /**

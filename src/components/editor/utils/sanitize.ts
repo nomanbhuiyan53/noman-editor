@@ -33,17 +33,24 @@ export function sanitizeLinkUrl(raw: string): string | null {
 }
 
 /**
- * Validates image src URLs (allows http/https, root-relative /src/assets, blob:, and safe data:image/*)
+ * Validates image src URLs (allows http/https, relative paths, blob:, and safe data:image/*)
  */
 export function sanitizeImageUrl(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
-  if (trimmed.startsWith('/')) {
-    return trimmed;
+  // Reject unsafe executable protocols explicitly
+  if (/^(javascript|vbscript|file):/i.test(trimmed)) {
+    return null;
   }
 
-  if (/^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+  // Safe base64 image data URLs (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO)
+  if (/^data:image\/(png|jpeg|jpg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)(?:;[^,]*)?;base64,/i.test(trimmed)) {
+    return trimmed.replace(/\s+/g, '');
+  }
+
+  // Root-relative or relative asset/upload paths (e.g. /uploads/a.jpg or uploads/a.jpg)
+  if (trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
     return trimmed;
   }
 

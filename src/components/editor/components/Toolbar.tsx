@@ -106,6 +106,8 @@ const EMOJI_ITEMS = [
 type PopoverId =
   | null
   | 'blocks'
+  | 'fontFamily'
+  | 'fontSize'
   | 'textColor'
   | 'highlight'
   | 'link'
@@ -121,6 +123,8 @@ interface ToolbarProps {
   tools: EnabledToolsConfig;
   isFullscreen: boolean;
   showFindReplace: boolean;
+  stickyToolbar?: boolean;
+  stickyTopOffset?: string;
   onToggleFullscreen: () => void;
   onToggleFindReplace: () => void;
   onOpenImageModal: () => void;
@@ -160,6 +164,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   tools,
   isFullscreen,
   showFindReplace,
+  stickyToolbar = false,
+  stickyTopOffset = '0px',
   onToggleFullscreen,
   onToggleFindReplace,
   onOpenImageModal,
@@ -200,6 +206,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   };
 
   const currentFontFamily = editor.getAttributes('textStyle').fontFamily || '';
+  const currentFontFamilyLabel =
+    FONT_FAMILIES.find((f) => f.value === currentFontFamily)?.label || 'Default Sans';
   const currentFontSize = editor.getAttributes('textStyle').fontSize || '16px';
   const currentTextColor = editor.getAttributes('textStyle').color || '';
 
@@ -209,8 +217,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     editor.chain().focus().setFontSize(`${next}px`).run();
   };
 
-  const handleLinkSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyLink = () => {
     if (!linkInput.trim()) {
       editor.chain().focus().unsetLink().run();
       setOpenPopover(null);
@@ -234,8 +241,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     setOpenPopover(null);
   };
 
-  const handleVideoSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyVideoEmbed = () => {
     const safe = parseSafeVideoEmbedUrl(videoInput);
     if (!safe) {
       onNotify?.('Only valid YouTube or Vimeo URLs are supported', 'error');
@@ -253,7 +259,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   return (
     <div
       ref={toolbarRef}
-      className="no-print sticky top-0 z-20 flex flex-wrap items-center gap-0.5 border-b border-[#E4E7EC] bg-[#F7F8FA]/95 px-3 py-2 backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95"
+      style={stickyToolbar || isFullscreen ? { top: isFullscreen ? '0px' : stickyTopOffset } : undefined}
+      className={`no-print flex flex-wrap items-center gap-1 border-b border-[#E4E7EC] bg-[#F7F8FA]/95 px-3 py-2 backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95 ${
+        stickyToolbar || isFullscreen ? 'sticky z-20' : 'relative z-10'
+      }`}
     >
       {/* 1. History */}
       {tools.history && (
@@ -382,29 +391,52 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         </div>
       )}
 
-      {/* Font Family, Font Size & Line Height (Full mode) */}
+      {/* Font Family, Font Size & Line Height (Full mode — Custom Dropdowns immune to host @tailwindcss/forms CSS) */}
       {tools.typography && mode === 'full' && (
         <>
-          <select
-            value={currentFontFamily}
-            onChange={(e) => {
-              if (!e.target.value) {
-                editor.chain().focus().unsetFontFamily().run();
-              } else {
-                editor.chain().focus().setFontFamily(e.target.value).run();
-              }
-            }}
-            aria-label="Font family"
-            className="h-8 max-w-[126px] rounded-lg border border-[#E4E7EC] bg-white px-2 text-xs font-medium text-slate-800 outline-none dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
-          >
-            {FONT_FAMILIES.map((f) => (
-              <option key={f.label} value={f.value}>
-                {f.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <button
+              type="button"
+              title="Font family"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => togglePopover('fontFamily')}
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-2.5 text-xs font-medium text-slate-800 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              <span className="max-w-[96px] truncate">{currentFontFamilyLabel}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" />
+            </button>
+            {openPopover === 'fontFamily' && (
+              <div className="absolute top-9 left-0 z-40 w-44 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]">
+                {FONT_FAMILIES.map((f) => {
+                  const active = currentFontFamily === f.value;
+                  return (
+                    <button
+                      key={f.label}
+                      type="button"
+                      onClick={() => {
+                        if (!f.value) {
+                          editor.chain().focus().unsetFontFamily().run();
+                        } else {
+                          editor.chain().focus().setFontFamily(f.value).run();
+                        }
+                        setOpenPopover(null);
+                      }}
+                      style={f.value ? { fontFamily: f.value } : undefined}
+                      className={`block w-full rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                        active
+                          ? 'bg-blue-50 font-semibold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-          <div className="flex items-center rounded-lg border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]">
+          <div className="relative flex items-center rounded-lg border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]">
             <button
               type="button"
               title="Decrease font size"
@@ -414,18 +446,16 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             >
               <Minus className="h-3 w-3" />
             </button>
-            <select
-              value={FONT_SIZES.includes(currentFontSize) ? currentFontSize : '16px'}
-              onChange={(e) => editor.chain().focus().setFontSize(e.target.value).run()}
-              aria-label="Font size"
-              className="h-8 bg-transparent px-1 font-mono text-xs tabular-nums text-slate-800 outline-none dark:text-slate-100"
+            <button
+              type="button"
+              title="Select font size"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => togglePopover('fontSize')}
+              className="flex h-8 items-center gap-1 border-x border-[#E4E7EC] px-2 font-mono text-xs tabular-nums text-slate-800 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
             >
-              {FONT_SIZES.map((sz) => (
-                <option key={sz} value={sz} className="bg-white dark:bg-[#121723]">
-                  {sz}
-                </option>
-              ))}
-            </select>
+              <span>{currentFontSize}</span>
+              <ChevronDown className="h-3 w-3 opacity-60" />
+            </button>
             <button
               type="button"
               title="Increase font size"
@@ -435,6 +465,31 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             >
               <Plus className="h-3 w-3" />
             </button>
+
+            {openPopover === 'fontSize' && (
+              <div className="absolute top-9 left-0 z-40 max-h-56 w-28 overflow-y-auto rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]">
+                {FONT_SIZES.map((sz) => {
+                  const active = currentFontSize === sz;
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => {
+                        editor.chain().focus().setFontSize(sz).run();
+                        setOpenPopover(null);
+                      }}
+                      className={`block w-full rounded-lg px-2.5 py-1 text-left font-mono text-xs tabular-nums transition-colors ${
+                        active
+                          ? 'bg-blue-50 font-semibold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="relative">
@@ -729,7 +784,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         </>
       )}
 
-      {/* 7. Links, Dynamic Images, Tables, Code, Quotes, Embeds */}
+      {/* 7. Links, Dynamic Images, Tables, Code, Quotes, Embeds (No nested <form> tags) */}
       {tools.links && (
         <div className="relative">
           <ToolBtn
@@ -743,10 +798,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             <Link2 className="h-4 w-4" />
           </ToolBtn>
           {openPopover === 'link' && (
-            <form
-              onSubmit={handleLinkSubmit}
-              className="absolute top-9 right-0 z-40 w-72 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl sm:left-0 sm:right-auto dark:border-[#232B3D] dark:bg-[#171E2E]"
-            >
+            <div className="absolute top-9 right-0 z-40 w-72 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl sm:left-0 sm:right-auto dark:border-[#232B3D] dark:bg-[#171E2E]">
               <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Link URL
               </label>
@@ -755,6 +807,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                 autoFocus
                 value={linkInput}
                 onChange={(e) => setLinkInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyLink();
+                  }
+                }}
                 placeholder="https://example.com"
                 className="w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
               />
@@ -783,13 +841,14 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                   <span />
                 )}
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={applyLink}
                   className="rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
                 >
                   Apply
                 </button>
               </div>
-            </form>
+            </div>
           )}
         </div>
       )}
@@ -880,31 +939,34 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             <Video className="h-4 w-4" />
           </ToolBtn>
           {openPopover === 'video' && (
-            <form
-              onSubmit={handleVideoSubmit}
-              className="absolute top-9 right-0 z-40 w-72 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]"
-            >
+            <div className="absolute top-9 right-0 z-40 w-72 rounded-xl border border-[#E4E7EC] bg-white p-3 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]">
               <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                 YouTube or Vimeo URL
               </label>
               <input
                 type="url"
                 autoFocus
-                required
                 value={videoInput}
                 onChange={(e) => setVideoInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyVideoEmbed();
+                  }
+                }}
                 placeholder="https://www.youtube.com/watch?v=..."
                 className="w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
               />
               <div className="mt-2.5 flex justify-end">
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={applyVideoEmbed}
                   className="rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
                 >
                   Embed Video
                 </button>
               </div>
-            </form>
+            </div>
           )}
         </div>
       )}

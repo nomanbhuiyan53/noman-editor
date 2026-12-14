@@ -94,6 +94,8 @@ export const ProRichTextEditor = forwardRef<
     enableBubbleMenu = true,
     enabledTools,
     minHeight = '540px',
+    stickyToolbar = false,
+    stickyTopOffset = '0px',
     onNotify,
     className = '',
   },
@@ -393,8 +395,8 @@ export const ProRichTextEditor = forwardRef<
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723] ${
-        isFullscreen ? 'fixed inset-0 z-50 rounded-none border-0' : ''
+      className={`noman-editor-root flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723] ${
+        isFullscreen ? 'fixed inset-0 z-[9990] rounded-none border-0' : ''
       } ${className}`}
       onDragEnter={(e) => {
         if (!readOnly && Array.from(e.dataTransfer.types).includes('Files')) {
@@ -420,6 +422,8 @@ export const ProRichTextEditor = forwardRef<
         tools={mergedTools}
         isFullscreen={isFullscreen}
         showFindReplace={showFindReplace}
+        stickyToolbar={stickyToolbar}
+        stickyTopOffset={stickyTopOffset}
         onToggleFullscreen={() => setIsFullscreen((v) => !v)}
         onToggleFindReplace={() => setShowFindReplace((v) => !v)}
         onOpenImageModal={() => setShowImageModal(true)}
@@ -538,8 +542,11 @@ export const ProRichTextEditor = forwardRef<
           onClose={() => setShowImageModal(false)}
           onUploadFile={performImageUpload}
           onInsert={(attrs) => {
-            editor.chain().focus().insertDynamicImage(attrs).run();
-            notifyRef.current?.('Dynamic image inserted', 'success');
+            const ok = editor.chain().focus().insertDynamicImage(attrs).run();
+            if (ok) {
+              notifyRef.current?.('Dynamic image inserted', 'success');
+            }
+            return ok;
           }}
         />
       )}

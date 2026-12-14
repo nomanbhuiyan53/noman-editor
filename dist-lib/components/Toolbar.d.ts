@@ -7,6 +7,8 @@ interface ToolbarProps {
     tools: EnabledToolsConfig;
     isFullscreen: boolean;
     showFindReplace: boolean;
+    stickyToolbar?: boolean;
+    stickyTopOffset?: string;
     onToggleFullscreen: () => void;
     onToggleFindReplace: () => void;
     onOpenImageModal: () => void;

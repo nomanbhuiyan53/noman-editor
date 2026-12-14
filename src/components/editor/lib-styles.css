@@ -1,0 +1,59 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where(.dark, .dark *));
+@source "./";
+@import "./styles.css";
+
+/* Scoped base reset strictly inside noman-editor & its portals so host app
+   CSS (Tailwind v3/v4, @tailwindcss/forms, Bootstrap, MUI, or plain CSS)
+   never breaks editor buttons, inputs, or modals—and we never pollute host CSS. */
+@layer base {
+  .noman-editor-root,
+  .noman-editor-root *,
+  .noman-editor-root *::before,
+  .noman-editor-root *::after,
+  .noman-editor-portal,
+  .noman-editor-portal *,
+  .noman-editor-portal *::before,
+  .noman-editor-portal *::after {
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .noman-editor-root button,
+  .noman-editor-portal button {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    background-color: transparent;
+    background-image: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .noman-editor-root button:disabled,
+  .noman-editor-portal button:disabled {
+    cursor: not-allowed;
+  }
+
+  .noman-editor-root input,
+  .noman-editor-portal input,
+  .noman-editor-root select,
+  .noman-editor-portal select {
+    font-family: inherit;
+    color: inherit;
+    margin: 0;
+  }
+}
+
+/* Shield native selects inside editor/code blocks from @tailwindcss/forms chevron/padding overrides */
+.noman-editor-root select,
+.noman-editor-portal select {
+  background-image: none !important;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  line-height: 1.25;
+}

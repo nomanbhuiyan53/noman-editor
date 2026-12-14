@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
 import {
   AlignLeft,
@@ -142,8 +143,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
     updateAttributes({ radius: next });
   };
 
-  const handleSaveMeta = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveMeta = () => {
     setMetaError(null);
     if (metaHref.trim()) {
       const safe = sanitizeLinkUrl(metaHref);
@@ -335,10 +335,17 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
 
           {/* Alt Text & Link Popover */}
           {showMetaPopover && selected && isEditable && (
-            <form
+            <div
               contentEditable={false}
-              onSubmit={handleSaveMeta}
               onMouseDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSaveMeta();
+                } else if (e.key === 'Escape') {
+                  setShowMetaPopover(false);
+                }
+              }}
               className="no-print absolute top-2 left-1/2 z-30 w-72 -translate-x-1/2 rounded-xl border border-[#E4E7EC] bg-white p-3.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]"
             >
               <div className="mb-2.5 flex items-center justify-between">
@@ -388,7 +395,8 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                     Cancel
                   </button>
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={handleSaveMeta}
                     className="flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
                   >
                     <Check className="h-3 w-3" />
@@ -396,7 +404,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                   </button>
                 </div>
               </div>
-            </form>
+            </div>
           )}
 
           {/* Hidden replace file input */}
@@ -404,7 +412,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
             ref={replaceInputRef}
             type="file"
             accept="image/*"
-            className="hidden"
+            style={{ display: 'none' }}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) uploadHandler(file);
@@ -527,36 +535,41 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
       )}
 
       {/* Fullscreen Lightbox Modal */}
-      {showLightbox && attrs.src && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/88 p-6 backdrop-blur-xs"
-          onClick={() => setShowLightbox(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Image preview"
-        >
-          <button
-            type="button"
-            onClick={() => setShowLightbox(false)}
-            className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-            aria-label="Close preview"
-          >
-            <X className="h-5 w-5" />
-          </button>
-          <img
-            src={attrs.src}
-            alt={attrs.alt || attrs.caption || 'Preview'}
-            referrerPolicy="no-referrer"
-            className="max-h-[82vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          />
-          {attrs.caption && (
-            <p className="mt-4 max-w-2xl text-center text-sm text-slate-200">
-              {attrs.caption}
-            </p>
-          )}
-        </div>
-      )}
+      {showLightbox &&
+        attrs.src &&
+        (typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                className="noman-editor-portal fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/88 p-6 backdrop-blur-xs"
+                onClick={() => setShowLightbox(false)}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Image preview"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowLightbox(false)}
+                  className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+                  aria-label="Close preview"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <img
+                  src={attrs.src}
+                  alt={attrs.alt || attrs.caption || 'Preview'}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[82vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                />
+                {attrs.caption && (
+                  <p className="mt-4 max-w-2xl text-center text-sm text-slate-200">
+                    {attrs.caption}
+                  </p>
+                )}
+              </div>,
+              document.body
+            )
+          : null)}
     </>
   );
 };

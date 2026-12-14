@@ -104,8 +104,7 @@ export const SelectionBubbleMenu: React.FC<SelectionBubbleMenuProps> = ({
 
   if (!coords) return null;
 
-  const applyLink = (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyLink = () => {
     setLinkError(null);
     if (!linkUrl.trim()) {
       editor.chain().focus().unsetLink().run();
@@ -124,11 +123,15 @@ export const SelectionBubbleMenu: React.FC<SelectionBubbleMenuProps> = ({
   return (
     <div
       style={{ top: coords.top, left: coords.left }}
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseDown={(e) => {
+        if ((e.target as HTMLElement).tagName !== 'INPUT') {
+          e.preventDefault();
+        }
+      }}
       className="no-print absolute z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-xl backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95"
     >
       {editingLink ? (
-        <form onSubmit={applyLink} className="flex items-center gap-1 px-1">
+        <div className="flex items-center gap-1 px-1">
           <input
             type="text"
             autoFocus
@@ -137,12 +140,21 @@ export const SelectionBubbleMenu: React.FC<SelectionBubbleMenuProps> = ({
               setLinkUrl(e.target.value);
               setLinkError(null);
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                applyLink();
+              } else if (e.key === 'Escape') {
+                setEditingLink(false);
+              }
+            }}
             placeholder="https://..."
             className="h-7 w-44 rounded-md border border-[#E4E7EC] bg-white px-2 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
           />
           {linkError && <span className="text-[11px] text-red-500">{linkError}</span>}
           <button
-            type="submit"
+            type="button"
+            onClick={applyLink}
             className="flex h-7 w-7 items-center justify-center rounded-md bg-[#2563EB] text-white hover:bg-blue-700"
             title="Apply link"
           >
@@ -155,7 +167,7 @@ export const SelectionBubbleMenu: React.FC<SelectionBubbleMenuProps> = ({
           >
             <X className="h-3.5 w-3.5" />
           </button>
-        </form>
+        </div>
       ) : (
         <>
           {[

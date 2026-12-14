@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   RotateCcw,
@@ -323,9 +324,9 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
     }
   };
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      className="noman-editor-portal fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Crop and transform image"
@@ -528,15 +529,34 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 {outW} × {outH} px
               </span>
             )}
-            <select
-              value={outputFormat}
-              onChange={(e) => setOutputFormat(e.target.value as 'image/jpeg' | 'image/png')}
-              className="h-8 rounded-lg border border-[#E4E7EC] bg-white px-2 text-xs text-slate-700 outline-none dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-200"
+            <div
+              className="flex items-center gap-0.5 rounded-lg border border-[#E4E7EC] bg-[#F1F3F7] p-0.5 dark:border-[#232B3D] dark:bg-[#171E2E]"
+              role="group"
               aria-label="Output format"
             >
-              <option value="image/jpeg">JPEG</option>
-              <option value="image/png">PNG</option>
-            </select>
+              {(
+                [
+                  { label: 'JPEG', value: 'image/jpeg' },
+                  { label: 'PNG', value: 'image/png' },
+                ] as const
+              ).map((fmt) => {
+                const active = outputFormat === fmt.value;
+                return (
+                  <button
+                    key={fmt.value}
+                    type="button"
+                    onClick={() => setOutputFormat(fmt.value)}
+                    className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#232B3D] dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {fmt.label}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={onClose}
@@ -558,4 +578,6 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };

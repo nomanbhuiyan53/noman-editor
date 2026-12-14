@@ -100,6 +100,10 @@ export interface ProRichTextEditorProps {
     enabledTools?: Partial<EnabledToolsConfig>;
     /** Minimum canvas height CSS value */
     minHeight?: string;
+    /** Pin the toolbar to the top of the scroll container (default false to avoid overlapping host headers) */
+    stickyToolbar?: boolean;
+    /** CSS top offset when stickyToolbar is enabled (e.g. '64px') */
+    stickyTopOffset?: string;
     /** Optional callback for user feedback toasts */
     onNotify?: (message: string, tone?: 'info' | 'success' | 'error') => void;
     /** Additional wrapper class */

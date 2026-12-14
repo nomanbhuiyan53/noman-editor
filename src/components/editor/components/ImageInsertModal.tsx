@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Upload, Link2, Images, X, Check } from 'lucide-react';
 import type { DynamicImageAttributes, SampleImageAsset } from '../types';
 import { sanitizeImageUrl } from '../utils/sanitize';
@@ -7,7 +8,7 @@ interface ImageInsertModalProps {
   sampleGallery?: SampleImageAsset[];
   onClose: () => void;
   onUploadFile: (file: File) => Promise<string>;
-  onInsert: (attrs: Partial<DynamicImageAttributes> & { src: string }) => void;
+  onInsert: (attrs: Partial<DynamicImageAttributes> & { src: string }) => boolean | void;
 }
 
 export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
@@ -20,7 +21,7 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
   const [urlInput, setUrlInput] = useState('');
   const [altInput, setAltInput] = useState('');
   const [captionInput, setCaptionInput] = useState('');
-  const [urlError, setUrlError] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -29,49 +30,64 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
     const file = files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setUrlError('Please select a valid image file (PNG, JPG, WebP, GIF).');
+      setErrorMsg('Please select a valid image file (PNG, JPG, WebP, GIF).');
       return;
     }
 
     setIsUploading(true);
-    setUrlError(null);
+    setErrorMsg(null);
     try {
-      const src = await onUploadFile(file);
-      onInsert({
-        src,
+      const uploadedSrc = await onUploadFile(file);
+      const safeSrc = sanitizeImageUrl(uploadedSrc);
+      if (!safeSrc) {
+        setErrorMsg(
+          'Upload returned an unsupported image URL format. Expected an http(s) URL, relative path, or image data URL.'
+        );
+        return;
+      }
+
+      const inserted = onInsert({
+        src: safeSrc,
         alt: altInput.trim() || file.name.replace(/\.[^.]+$/, ''),
         caption: captionInput.trim(),
         width: '85%',
         align: 'center',
       });
+      if (inserted === false) {
+        setErrorMsg('Could not insert image into the document.');
+        return;
+      }
       onClose();
     } catch (err) {
-      setUrlError(err instanceof Error ? err.message : 'Upload failed');
+      setErrorMsg(err instanceof Error ? err.message : 'Image upload failed');
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleUrlSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleUrlInsert = () => {
     const safe = sanitizeImageUrl(urlInput);
     if (!safe) {
-      setUrlError('Please enter a valid http:// or https:// image URL.');
+      setErrorMsg('Please enter a valid http:// or https:// image URL.');
       return;
     }
-    onInsert({
+    const inserted = onInsert({
       src: safe,
       alt: altInput.trim() || 'Embedded image',
       caption: captionInput.trim(),
       width: '85%',
       align: 'center',
     });
+    if (inserted === false) {
+      setErrorMsg('Could not insert image into the document.');
+      return;
+    }
     onClose();
   };
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="noman-editor-portal fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Insert dynamic image"
@@ -114,7 +130,7 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
                 type="button"
                 onClick={() => {
                   setTab(item.id as 'upload' | 'url' | 'gallery');
-                  setUrlError(null);
+                  setErrorMsg(null);
                 }}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                   active
@@ -132,6 +148,18 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
         <div className="p-5">
           {tab === 'upload' && (
             <div className="space-y-4">
+              {/* File input kept OUTSIDE the clickable dropzone so clicks never bubble/re-trigger */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  handleFiles(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -143,8 +171,10 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
                   setIsDragging(false);
                   handleFiles(e.dataTransfer.files);
                 }}
-                onClick={() => fileInputRef.current?.click()}
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+                onClick={() => {
+                  if (!isUploading) fileInputRef.current?.click();
+                }}
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
                   isDragging
                     ? 'border-[#2563EB] bg-blue-50/60 dark:bg-blue-500/10'
                     : 'border-[#CBD2DF] bg-[#F7F8FA] hover:border-[#2563EB] dark:border-[#33415C] dark:bg-[#171E2E]'
@@ -155,15 +185,19 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
                   {isUploading ? 'Processing upload...' : 'Drop an image here, or click to browse'}
                 </p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  PNG, JPG, WebP, or GIF · Routes through your custom onImageUpload hook
+                  PNG, JPG, WebP, or GIF · Supports custom onImageUpload hook
                 </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleFiles(e.target.files)}
-                />
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  className="mt-4 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {isUploading ? 'Uploading...' : 'Choose Image File'}
+                </button>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -192,23 +226,32 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
                   />
                 </div>
               </div>
-              {urlError && <p className="text-xs text-red-500">{urlError}</p>}
+              {errorMsg && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600 dark:border-red-500/30 dark:bg-red-950/40 dark:text-red-300">
+                  {errorMsg}
+                </p>
+              )}
             </div>
           )}
 
           {tab === 'url' && (
-            <form onSubmit={handleUrlSubmit} className="space-y-4">
+            <div className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Image URL
                 </label>
                 <input
                   type="url"
-                  required
                   value={urlInput}
                   onChange={(e) => {
                     setUrlInput(e.target.value);
-                    setUrlError(null);
+                    setErrorMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleUrlInsert();
+                    }
                   }}
                   placeholder="https://example.com/photo.jpg"
                   className="w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#171E2E] dark:text-slate-100"
@@ -253,7 +296,11 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
                 </div>
               </div>
 
-              {urlError && <p className="text-xs text-red-500">{urlError}</p>}
+              {errorMsg && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600 dark:border-red-500/30 dark:bg-red-950/40 dark:text-red-300">
+                  {errorMsg}
+                </p>
+              )}
 
               <div className="flex justify-end gap-2 pt-1">
                 <button
@@ -264,14 +311,15 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
                   Cancel
                 </button>
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={handleUrlInsert}
                   className="flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white hover:bg-blue-700"
                 >
                   <Check className="h-3.5 w-3.5" />
                   Insert Image
                 </button>
               </div>
-            </form>
+            </div>
           )}
 
           {tab === 'gallery' && (
@@ -317,4 +365,6 @@ export const ImageInsertModal: React.FC<ImageInsertModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };

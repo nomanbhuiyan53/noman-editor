@@ -1,5 +1,5 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
 
@@ -38,31 +38,18 @@ const externalPackages = [
 
 export default defineConfig({
   publicDir: false,
-  plugins: [
-    react(),
-    {
-      name: 'copy-editor-styles',
-      closeBundle() {
-        const outDir = path.resolve(import.meta.dirname, 'dist-lib');
-        const srcCss = path.resolve(
-          import.meta.dirname,
-          'src/components/editor/styles.css'
-        );
-        if (fs.existsSync(outDir) && fs.existsSync(srcCss)) {
-          fs.copyFileSync(srcCss, path.resolve(outDir, 'styles.css'));
-        }
-      },
-    },
-  ],
+  plugins: [react(), tailwindcss()],
   build: {
     outDir: 'dist-lib',
     emptyOutDir: true,
     sourcemap: true,
+    cssCodeSplit: false,
     lib: {
-      entry: path.resolve(import.meta.dirname, 'src/components/editor/index.ts'),
-      name: 'ScribeKitEditor',
+      entry: path.resolve(import.meta.dirname, 'src/components/editor/lib-entry.ts'),
+      name: 'NomanEditor',
       formats: ['es', 'cjs'],
       fileName: (format) => (format === 'es' ? 'index.js' : 'index.cjs'),
+      cssFileName: 'styles',
     },
     rollupOptions: {
       external: (id) =>

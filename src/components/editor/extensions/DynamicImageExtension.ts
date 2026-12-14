@@ -185,20 +185,23 @@ export const DynamicImageExtension = Node.create<DynamicImageOptions>({
         ({ commands }) => {
           const safeSrc = sanitizeImageUrl(attrs.src);
           if (!safeSrc) return false;
-          return commands.insertContent({
-            type: this.name,
-            attrs: {
-              src: safeSrc,
-              alt: attrs.alt || '',
-              title: attrs.title || '',
-              caption: attrs.caption || '',
-              width: attrs.width || '85%',
-              align: attrs.align || 'center',
-              radius: attrs.radius || 'md',
-              border: attrs.border ?? false,
-              href: attrs.href ? sanitizeLinkUrl(attrs.href) || '' : '',
+          return commands.insertContent([
+            {
+              type: this.name,
+              attrs: {
+                src: safeSrc,
+                alt: attrs.alt || '',
+                title: attrs.title || '',
+                caption: attrs.caption || '',
+                width: attrs.width || '85%',
+                align: attrs.align || 'center',
+                radius: attrs.radius || 'md',
+                border: attrs.border ?? false,
+                href: attrs.href ? sanitizeLinkUrl(attrs.href) || '' : '',
+              },
             },
-          });
+            { type: 'paragraph' },
+          ]);
         },
     };
   },

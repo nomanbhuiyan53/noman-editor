@@ -6,7 +6,7 @@ interface ImageInsertModalProps {
     onUploadFile: (file: File) => Promise<string>;
     onInsert: (attrs: Partial<DynamicImageAttributes> & {
         src: string;
-    }) => void;
+    }) => boolean | void;
 }
 export declare const ImageInsertModal: React.FC<ImageInsertModalProps>;
 export {};
