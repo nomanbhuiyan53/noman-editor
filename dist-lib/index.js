@@ -12,20 +12,20 @@ import D from "@tiptap/extension-task-item";
 import ee from "@tiptap/extension-subscript";
 import te from "@tiptap/extension-superscript";
 import ne from "@tiptap/extension-placeholder";
-import O from "@tiptap/extension-character-count";
-import re from "@tiptap/extension-typography";
-import ie from "@tiptap/extension-code-block-lowlight";
-import { common as k, createLowlight as ae } from "lowlight";
-import { AlertTriangle as oe, AlignCenter as se, AlignJustify as A, AlignLeft as ce, AlignRight as j, Bold as le, Calendar as ue, CaseSensitive as M, Check as N, CheckSquare as de, ChevronDown as fe, ChevronRight as pe, ChevronRightSquare as me, ChevronUp as he, Code as ge, Code2 as _e, Columns2 as P, Copy as ve, Crop as ye, Eye as be, FlipHorizontal2 as xe, FlipVertical2 as F, Frame as Se, Heading1 as Ce, Heading2 as we, Heading3 as Te, Highlighter as Ee, ImageOff as I, ImagePlus as De, Images as Oe, IndentDecrease as ke, IndentIncrease as Ae, Info as L, Italic as R, Lightbulb as je, Link2 as Me, List as Ne, ListOrdered as Pe, Maximize2 as Fe, Merge as Ie, Minimize2 as Le, Minus as Re, Omega as ze, PaintBucket as Be, Palette as Ve, Plus as He, Quote as Ue, Redo2 as We, RefreshCw as Ge, RemoveFormatting as Ke, Replace as qe, RotateCcw as Je, RotateCw as Ye, Rows2 as Xe, Search as Ze, SeparatorHorizontal as Qe, Smile as $e, Split as et, Square as tt, StickyNote as nt, Strikethrough as rt, Subscript as it, Superscript as at, Table as ot, Trash2 as st, Underline as ct, Undo2 as lt, Unlink as ut, Upload as dt, Video as ft, X as pt } from "lucide-react";
-import { Extension as mt, Node as ht, mergeAttributes as gt } from "@tiptap/core";
-import _t from "dompurify";
-import vt from "turndown";
-import { createPortal as yt } from "react-dom";
+import re from "@tiptap/extension-character-count";
+import ie from "@tiptap/extension-typography";
+import ae from "@tiptap/extension-code-block-lowlight";
+import { common as O, createLowlight as k } from "lowlight";
+import { AlertTriangle as oe, AlignCenter as se, AlignJustify as A, AlignLeft as ce, AlignRight as j, ArrowDown as M, ArrowUp as le, Bold as ue, Calendar as de, CaseSensitive as fe, Check as pe, CheckSquare as N, ChevronDown as P, ChevronRight as me, ChevronRightSquare as F, ChevronUp as he, Code as I, Code2 as ge, Columns2 as _e, Copy as ve, Crop as ye, Eye as L, FlipHorizontal2 as be, FlipVertical2 as xe, Frame as Se, GripVertical as Ce, Heading1 as we, Heading2 as Te, Heading3 as Ee, Highlighter as De, ImageOff as Oe, ImagePlus as ke, Images as Ae, IndentDecrease as R, IndentIncrease as je, Info as Me, Italic as Ne, Lightbulb as Pe, Link2 as Fe, List as Ie, ListOrdered as Le, Maximize2 as Re, Merge as ze, Minimize2 as Be, Minus as Ve, Omega as He, PaintBucket as Ue, Palette as We, Plus as Ge, Quote as Ke, Redo2 as qe, RefreshCw as Je, RemoveFormatting as Ye, Replace as Xe, RotateCcw as Ze, RotateCw as Qe, Rows2 as $e, Search as et, SeparatorHorizontal as tt, Smile as nt, Split as rt, Square as it, StickyNote as at, Strikethrough as ot, Subscript as st, Superscript as ct, Table as lt, Trash2 as ut, Underline as dt, Undo2 as ft, Unlink as pt, Upload as mt, Video as ht, X as gt } from "lucide-react";
+import { Extension as _t, Node as vt, mergeAttributes as yt } from "@tiptap/core";
+import bt from "dompurify";
+import xt from "turndown";
+import { createPortal as St } from "react-dom";
+import { NodeSelection as Ct, Plugin as wt, PluginKey as Tt } from "@tiptap/pm/state";
 import { Fragment as z, jsxDEV as B } from "react/jsx-dev-runtime";
-import { Plugin as bt, PluginKey as xt } from "@tiptap/pm/state";
-import { Decoration as St, DecorationSet as Ct } from "@tiptap/pm/view";
+import { Decoration as Et, DecorationSet as Dt } from "@tiptap/pm/view";
 // src/components/editor/types.ts
-var wt = {
+var Ot = {
 	history: !0,
 	typography: !0,
 	formatting: !0,
@@ -41,12 +41,12 @@ var wt = {
 	symbolsAndEmoji: !0,
 	findAndReplace: !0,
 	fullscreen: !0
-}, Tt = /* @__PURE__ */ new Set([
+}, kt = /* @__PURE__ */ new Set([
 	"http:",
 	"https:",
 	"mailto:",
 	"tel:"
-]), Et = /* @__PURE__ */ new Set([
+]), At = /* @__PURE__ */ new Set([
 	"http:",
 	"https:",
 	"blob:"
@@ -58,7 +58,7 @@ function V(e) {
 	let n = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(t) ? t : `https://${t}`;
 	try {
 		let e = new URL(n);
-		return Tt.has(e.protocol) ? e.href : null;
+		return kt.has(e.protocol) ? e.href : null;
 	} catch {
 		return null;
 	}
@@ -70,12 +70,12 @@ function H(e) {
 	if (t.startsWith("/") || t.startsWith("./") || t.startsWith("../")) return t;
 	try {
 		let e = new URL(t);
-		return Et.has(e.protocol) ? e.href : null;
+		return At.has(e.protocol) ? e.href : null;
 	} catch {
 		return null;
 	}
 }
-function Dt(e) {
+function jt(e) {
 	let t = e.trim();
 	if (!t) return null;
 	let n;
@@ -101,18 +101,18 @@ function Dt(e) {
 	}
 	return null;
 }
-var Ot = ["https://www.youtube-nocookie.com/embed/", "https://player.vimeo.com/video/"], kt = !1;
-function At() {
-	kt || (kt = !0, _t.addHook("afterSanitizeAttributes", (e) => {
+var Mt = ["https://www.youtube-nocookie.com/embed/", "https://player.vimeo.com/video/"], Nt = !1;
+function Pt() {
+	Nt || (Nt = !0, bt.addHook("afterSanitizeAttributes", (e) => {
 		if (e.nodeName === "IFRAME") {
 			let t = e.getAttribute("src") || "";
-			Ot.some((e) => t.startsWith(e)) ? e.setAttribute("referrerpolicy", "strict-origin-when-cross-origin") : e.parentNode?.removeChild(e);
+			Mt.some((e) => t.startsWith(e)) ? e.setAttribute("referrerpolicy", "strict-origin-when-cross-origin") : e.parentNode?.removeChild(e);
 		}
 		e.nodeName === "A" && e.getAttribute("target") === "_blank" && e.setAttribute("rel", "noopener noreferrer");
 	}));
 }
-function jt(e) {
-	return At(), _t.sanitize(e, {
+function Ft(e) {
+	return Pt(), bt.sanitize(e, {
 		USE_PROFILES: { html: !0 },
 		ADD_TAGS: [
 			"figure",
@@ -166,8 +166,8 @@ function jt(e) {
 		]
 	});
 }
-function Mt(e) {
-	let t = jt(e).trim();
+function It(e) {
+	let t = Ft(e).trim();
 	if (!t) return "";
 	let n = t.replace(/>\s+</g, "><").replace(/(<[^/][^>]*>)/g, "\n$1").replace(/(<\/[^>]+>)/g, "\n$1\n").split("\n").map((e) => e.trim()).filter(Boolean), r = /* @__PURE__ */ new Set([
 		"img",
@@ -201,8 +201,8 @@ function Mt(e) {
 	}
 	return o.join("\n");
 }
-function Nt(e) {
-	let t = new vt({
+function Lt(e) {
+	let t = new xt({
 		headingStyle: "atx",
 		hr: "---",
 		bulletListMarker: "-",
@@ -252,10 +252,10 @@ function Nt(e) {
 	}), t.addRule("pageBreak", {
 		filter: (e) => e.nodeName === "DIV" && e.getAttribute("data-type") === "page-break",
 		replacement: () => "\n\n<!-- pagebreak -->\n\n"
-	}), t.turndown(jt(e)).trim();
+	}), t.turndown(Ft(e)).trim();
 }
 // src/components/editor/components/ImageCropModal.tsx
-var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = [
+var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Rt = [
 	{
 		label: "Free",
 		ratio: null
@@ -276,7 +276,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 		label: "3:4",
 		ratio: .75
 	}
-], Ft = ({ src: e, onClose: t, onApply: r }) => {
+], zt = ({ src: e, onClose: t, onApply: r }) => {
 	let i = a(null), s = a(null), [c, l] = o(null), [u, d] = o(null), [f, p] = o(0), [m, h] = o(!1), [g, _] = o(!1), [v, y] = o(null), [b, x] = o("image/jpeg"), [S, C] = o(!1), [w, T] = o({
 		x: .08,
 		y: .08,
@@ -378,14 +378,14 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 			startY: t.clientY,
 			startCrop: { ...w }
 		};
-	}, O = () => {
+	}, re = () => {
 		p(0), h(!1), _(!1), y(null), T({
 			x: .05,
 			y: .05,
 			w: .9,
 			h: .9
 		});
-	}, re = Math.max(1, Math.round(E.width * w.w)), ie = Math.max(1, Math.round(E.height * w.h)), k = /* @__PURE__ */ B("div", {
+	}, ie = Math.max(1, Math.round(E.width * w.w)), ae = Math.max(1, Math.round(E.height * w.h)), O = /* @__PURE__ */ B("div", {
 		className: "noman-editor-portal fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs",
 		role: "dialog",
 		"aria-modal": "true",
@@ -420,7 +420,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 						onClick: t,
 						className: "flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
 						"aria-label": "Close crop studio",
-						children: /* @__PURE__ */ B(pt, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(gt, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: U,
 							lineNumber: 355,
 							columnNumber: 13
@@ -593,7 +593,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 						className: "flex flex-wrap items-center gap-3",
 						children: [/* @__PURE__ */ B("div", {
 							className: "flex items-center gap-1 rounded-lg bg-[#F1F3F7] p-1 dark:bg-[#171E2E]",
-							children: Pt.map((e) => {
+							children: Rt.map((e) => {
 								let t = v === e.ratio;
 								return /* @__PURE__ */ B("button", {
 									type: "button",
@@ -618,7 +618,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 									onClick: () => p((e) => (e + 270) % 360),
 									title: "Rotate 90° left",
 									className: "flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800",
-									children: /* @__PURE__ */ B(Je, { className: "h-4 w-4" }, void 0, !1, {
+									children: /* @__PURE__ */ B(Ze, { className: "h-4 w-4" }, void 0, !1, {
 										fileName: U,
 										lineNumber: 480,
 										columnNumber: 17
@@ -633,7 +633,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 									onClick: () => p((e) => (e + 90) % 360),
 									title: "Rotate 90° right",
 									className: "flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800",
-									children: /* @__PURE__ */ B(Ye, { className: "h-4 w-4" }, void 0, !1, {
+									children: /* @__PURE__ */ B(Qe, { className: "h-4 w-4" }, void 0, !1, {
 										fileName: U,
 										lineNumber: 488,
 										columnNumber: 17
@@ -648,7 +648,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 									onClick: () => h((e) => !e),
 									title: "Flip horizontal",
 									className: `flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${m ? "border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400" : "border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800"}`,
-									children: /* @__PURE__ */ B(xe, { className: "h-4 w-4" }, void 0, !1, {
+									children: /* @__PURE__ */ B(be, { className: "h-4 w-4" }, void 0, !1, {
 										fileName: U,
 										lineNumber: 500,
 										columnNumber: 17
@@ -663,7 +663,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 									onClick: () => _((e) => !e),
 									title: "Flip vertical",
 									className: `flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${g ? "border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400" : "border-[#E4E7EC] text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-200 dark:hover:bg-slate-800"}`,
-									children: /* @__PURE__ */ B(F, { className: "h-4 w-4" }, void 0, !1, {
+									children: /* @__PURE__ */ B(xe, { className: "h-4 w-4" }, void 0, !1, {
 										fileName: U,
 										lineNumber: 512,
 										columnNumber: 17
@@ -675,10 +675,10 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 								}, void 0),
 								/* @__PURE__ */ B("button", {
 									type: "button",
-									onClick: O,
+									onClick: re,
 									title: "Reset crop",
 									className: "flex h-8 items-center gap-1 rounded-lg border border-[#E4E7EC] px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-300 dark:hover:bg-slate-800",
-									children: [/* @__PURE__ */ B(Ge, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									children: [/* @__PURE__ */ B(Je, { className: "h-3.5 w-3.5" }, void 0, !1, {
 										fileName: U,
 										lineNumber: 520,
 										columnNumber: 17
@@ -704,9 +704,9 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 							E.width > 0 && /* @__PURE__ */ B("span", {
 								className: "font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400",
 								children: [
-									re,
-									" × ",
 									ie,
+									" × ",
+									ae,
 									" px"
 								]
 							}, void 0, !0, {
@@ -781,7 +781,7 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 									}
 								},
 								className: "flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap",
-								children: [/* @__PURE__ */ B(N, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: [/* @__PURE__ */ B(pe, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: U,
 									lineNumber: 573,
 									columnNumber: 15
@@ -813,103 +813,152 @@ var U = "/app/applet/src/components/editor/components/ImageCropModal.tsx", Pt = 
 		lineNumber: 328,
 		columnNumber: 5
 	}, void 0);
-	return typeof document < "u" ? yt(k, document.body) : k;
-}, W = "/app/applet/src/components/editor/components/DynamicImageView.tsx", It = {
+	return typeof document < "u" ? St(O, document.body) : O;
+}, W = "/app/applet/src/components/editor/components/DynamicImageView.tsx", Bt = {
 	none: "rounded-none",
 	sm: "rounded-md",
 	md: "rounded-xl",
 	lg: "rounded-2xl"
-}, Lt = [
+}, Vt = [
 	"25%",
 	"50%",
 	"75%",
 	"100%"
 ];
-async function Rt(e) {
+async function Ht(e) {
 	return new Promise((t, n) => {
 		let r = new FileReader();
 		r.onload = () => t(String(r.result || "")), r.onerror = () => n(/* @__PURE__ */ Error("Failed to read image file")), r.readAsDataURL(e);
 	});
 }
-var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i, extension: s }) => {
-	let c = e.attrs, u = a(null), d = a(null), [f, p] = o(!1), [m, h] = o(null), [g, _] = o(null), [v, y] = o(!1), [b, x] = o(!1), [S, C] = o(!1), [w, T] = o(c.alt || ""), [E, D] = o(c.href || ""), [ee, te] = o(null), [ne, O] = o(!1), [re, ie] = o(!1), k = r.isEditable, ae = c.align === "full" ? "100%" : m || c.width || "85%", oe = async (e) => {
+var Ut = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i, extension: s, getPos: c }) => {
+	let u = e.attrs, d = a(null), f = a(null), [p, m] = o(!1), [h, g] = o(!1), [_, v] = o(null), [y, b] = o(null), [x, S] = o(!1), [C, w] = o(!1), [T, E] = o(!1), [D, ee] = o(u.alt || ""), [te, ne] = o(u.href || ""), [re, ie] = o(null), [ae, O] = o(!1), [k, oe] = o(!1), A = r.isEditable, ue = u.align === "full" ? "100%" : _ || u.width || "85%", de = (t) => {
+		if (!A || typeof c != "function") return;
+		let n = c();
+		if (typeof n != "number") return;
+		let { state: i, view: a } = r, o = i.doc.resolve(n), s = o.parent, l = o.index();
+		if (t === "up") {
+			if (l === 0) return;
+			let t = n - s.child(l - 1).nodeSize, r = i.tr.delete(n, n + e.nodeSize).insert(t, e);
+			r.setSelection(Ct.create(r.doc, t)), a.dispatch(r.scrollIntoView()), a.focus();
+		} else {
+			if (l >= s.childCount - 1) return;
+			let t = n + s.child(l + 1).nodeSize, r = i.tr.delete(n, n + e.nodeSize).insert(t, e);
+			r.setSelection(Ct.create(r.doc, t)), a.dispatch(r.scrollIntoView()), a.focus();
+		}
+	}, fe = async (e) => {
 		O(!0);
 		try {
-			let n = s.options?.onImageUpload, r = n ? await n(e) : await Rt(e);
-			ie(!1), t({ src: r }), s.options?.onNotify?.("Image updated successfully", "success");
+			let n = s.options?.onImageUpload, r = n ? await n(e) : await Ht(e);
+			oe(!1), t({ src: r }), s.options?.onNotify?.("Image updated successfully", "success");
 		} catch (e) {
 			s.options?.onNotify?.(e instanceof Error ? e.message : "Image upload failed", "error");
 		} finally {
 			O(!1);
 		}
-	}, A = (e, n) => {
-		if (!k) return;
+	}, N = (e, n) => {
+		if (!A) return;
 		n.preventDefault(), n.stopPropagation();
-		let i = u.current, a = r.view.dom;
+		let i = d.current, a = r.view.dom;
 		if (!i || !a) return;
-		let o = n.clientX, s = i.getBoundingClientRect().width, l = Math.max(240, a.clientWidth - 48);
-		p(!0), _(Math.round(s));
-		let d = (t) => {
-			let n = e === "right" ? t.clientX - o : o - t.clientX, r = Math.max(120, Math.min(l, s + n)), i = Math.max(15, Math.min(100, Math.round(r / l * 100)));
-			_(Math.round(r)), h(`${i}%`);
+		let o = n.clientX, s = i.getBoundingClientRect().width, c = Math.max(240, a.clientWidth - 48);
+		m(!0), b(Math.round(s));
+		let l = (t) => {
+			let n = e === "right" ? t.clientX - o : o - t.clientX, r = Math.max(120, Math.min(c, s + n)), i = Math.max(15, Math.min(100, Math.round(r / c * 100)));
+			b(Math.round(r)), v(`${i}%`);
 		}, f = (n) => {
-			window.removeEventListener("pointermove", d), window.removeEventListener("pointerup", f);
-			let r = e === "right" ? n.clientX - o : o - n.clientX, i = Math.max(120, Math.min(l, s + r)), a = Math.max(15, Math.min(100, Math.round(i / l * 100)));
-			p(!1), h(null), _(null), t({
+			window.removeEventListener("pointermove", l), window.removeEventListener("pointerup", f);
+			let r = e === "right" ? n.clientX - o : o - n.clientX, i = Math.max(120, Math.min(c, s + r)), a = Math.max(15, Math.min(100, Math.round(i / c * 100)));
+			m(!1), v(null), b(null), t({
 				width: `${a}%`,
-				align: c.align === "full" ? "center" : c.align
+				align: u.align === "full" ? "center" : u.align
 			});
 		};
-		window.addEventListener("pointermove", d), window.addEventListener("pointerup", f);
-	}, le = (e) => {
+		window.addEventListener("pointermove", l), window.addEventListener("pointerup", f);
+	}, P = (e) => {
 		t({
 			align: e,
-			width: e === "full" ? "100%" : c.width === "100%" && (e === "left" || e === "right") ? "48%" : c.width
+			width: e === "full" ? "100%" : u.width === "100%" && (e === "left" || e === "right") ? "48%" : u.width
 		});
-	}, ue = () => {
+	}, me = () => {
 		let e = [
 			"none",
 			"sm",
 			"md",
 			"lg"
 		];
-		t({ radius: e[(e.indexOf(c.radius || "md") + 1) % e.length] });
-	}, M = () => {
-		if (te(null), E.trim()) {
-			let e = V(E);
+		t({ radius: e[(e.indexOf(u.radius || "md") + 1) % e.length] });
+	}, F = () => {
+		if (ie(null), te.trim()) {
+			let e = V(te);
 			if (!e) {
-				te("Enter a valid http:// or https:// URL");
+				ie("Enter a valid http:// or https:// URL");
 				return;
 			}
 			t({
-				alt: w.trim(),
+				alt: D.trim(),
 				href: e
 			});
 		} else t({
-			alt: w.trim(),
+			alt: D.trim(),
 			href: ""
 		});
-		C(!1);
-	}, de = c.align === "left" ? "float-left mr-6 mb-4 mt-1" : c.align === "right" ? "float-right ml-6 mb-4 mt-1" : c.align === "full" ? "mx-0 my-5 clear-both" : "mx-auto my-5 clear-both";
+		E(!1);
+	}, he = u.align === "left" ? "float-left mr-6 mb-4 mt-1" : u.align === "right" ? "float-right ml-6 mb-4 mt-1" : u.align === "full" ? "mx-0 my-5 clear-both" : "mx-auto my-5 clear-both";
 	return /* @__PURE__ */ B(z, { children: [
 		/* @__PURE__ */ B(l, {
 			as: "figure",
 			"data-type": "dynamic-image",
-			"data-align": c.align,
-			className: `group relative select-none ${de}`,
+			"data-align": u.align,
+			className: `group relative select-none transition-opacity ${h ? "opacity-45" : ""} ${he}`,
 			style: {
-				width: ae,
+				width: ue,
 				maxWidth: "100%"
 			},
 			children: [/* @__PURE__ */ B("div", {
-				ref: u,
-				className: `relative transition-shadow ${n && k ? "ring-2 ring-[#2563EB] ring-offset-2 ring-offset-white dark:ring-offset-[#121723]" : ""} ${It[c.radius || "md"]}`,
+				ref: d,
+				className: `relative transition-shadow ${n && A ? "ring-2 ring-[#2563EB] ring-offset-2 ring-offset-white dark:ring-offset-[#121723]" : ""} ${Bt[u.radius || "md"]}`,
 				children: [
-					n && k && /* @__PURE__ */ B("div", {
+					n && A && /* @__PURE__ */ B("div", {
 						contentEditable: !1,
 						className: "no-print absolute -top-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-lg backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95",
 						onMouseDown: (e) => e.stopPropagation(),
 						children: [
+							/* @__PURE__ */ B("button", {
+								type: "button",
+								title: "Move image up",
+								onClick: () => de("up"),
+								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
+								children: /* @__PURE__ */ B(le, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: W,
+									lineNumber: 242,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: W,
+								lineNumber: 236,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ B("button", {
+								type: "button",
+								title: "Move image down",
+								onClick: () => de("down"),
+								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
+								children: /* @__PURE__ */ B(M, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: W,
+									lineNumber: 250,
+									columnNumber: 17
+								}, void 0)
+							}, void 0, !1, {
+								fileName: W,
+								lineNumber: 244,
+								columnNumber: 15
+							}, void 0),
+							/* @__PURE__ */ B("div", { className: "mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
+								fileName: W,
+								lineNumber: 253,
+								columnNumber: 15
+							}, void 0),
 							[
 								{
 									id: "left",
@@ -928,143 +977,143 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 								},
 								{
 									id: "full",
-									icon: Fe,
+									icon: Re,
 									label: "Full width"
 								}
 							].map((e) => {
-								let t = e.icon, n = c.align === e.id;
+								let t = e.icon, n = u.align === e.id;
 								return /* @__PURE__ */ B("button", {
 									type: "button",
 									title: e.label,
-									onClick: () => le(e.id),
+									onClick: () => P(e.id),
 									className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${n ? "bg-[#2563EB] text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"}`,
 									children: /* @__PURE__ */ B(t, { className: "h-3.5 w-3.5" }, void 0, !1, {
 										fileName: W,
-										lineNumber: 217,
+										lineNumber: 278,
 										columnNumber: 21
 									}, void 0)
 								}, e.id, !1, {
 									fileName: W,
-									lineNumber: 206,
+									lineNumber: 267,
 									columnNumber: 19
 								}, void 0);
 							}),
 							/* @__PURE__ */ B("div", { className: "mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
 								fileName: W,
-								lineNumber: 222,
+								lineNumber: 283,
 								columnNumber: 15
 							}, void 0),
-							Lt.map((e) => {
-								let n = c.width === e && c.align !== "full";
+							Vt.map((e) => {
+								let n = u.width === e && u.align !== "full";
 								return /* @__PURE__ */ B("button", {
 									type: "button",
 									onClick: () => t({
 										width: e,
-										align: c.align === "full" ? "center" : c.align
+										align: u.align === "full" ? "center" : u.align
 									}),
 									className: `h-7 rounded-lg px-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors ${n ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
 									children: e
 								}, e, !1, {
 									fileName: W,
-									lineNumber: 228,
+									lineNumber: 289,
 									columnNumber: 19
 								}, void 0);
 							}),
 							/* @__PURE__ */ B("div", { className: "mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
 								fileName: W,
-								lineNumber: 248,
+								lineNumber: 309,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
 								type: "button",
 								title: "Crop, rotate & flip",
-								onClick: () => y(!0),
+								onClick: () => S(!0),
 								className: "flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
 								children: [/* @__PURE__ */ B(ye, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 257,
+									lineNumber: 318,
 									columnNumber: 17
 								}, void 0), "Crop"]
 							}, void 0, !0, {
 								fileName: W,
-								lineNumber: 251,
+								lineNumber: 312,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
 								type: "button",
-								title: `Corner radius: ${c.radius || "md"}`,
-								onClick: ue,
+								title: `Corner radius: ${u.radius || "md"}`,
+								onClick: me,
 								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
-								children: /* @__PURE__ */ B(tt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: /* @__PURE__ */ B(it, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 268,
+									lineNumber: 329,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 262,
+								lineNumber: 323,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
 								type: "button",
 								title: "Toggle subtle frame border",
-								onClick: () => t({ border: !c.border }),
-								className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${c.border ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
+								onClick: () => t({ border: !u.border }),
+								className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${u.border ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
 								children: /* @__PURE__ */ B(Se, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 282,
+									lineNumber: 343,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 272,
+								lineNumber: 333,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
 								type: "button",
 								title: "Edit alt text & image link",
 								onClick: () => {
-									T(c.alt || ""), D(c.href || ""), te(null), C((e) => !e);
+									ee(u.alt || ""), ne(u.href || ""), ie(null), E((e) => !e);
 								},
-								className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${S || c.href ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
-								children: /* @__PURE__ */ B(Me, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${T || u.href ? "bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`,
+								children: /* @__PURE__ */ B(Fe, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 301,
+									lineNumber: 362,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 286,
+								lineNumber: 347,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
 								type: "button",
 								title: "Inspect fullscreen",
-								onClick: () => x(!0),
+								onClick: () => w(!0),
 								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
-								children: /* @__PURE__ */ B(be, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: /* @__PURE__ */ B(L, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 311,
+									lineNumber: 372,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 305,
+								lineNumber: 366,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
 								type: "button",
 								title: "Replace image file",
-								onClick: () => d.current?.click(),
+								onClick: () => f.current?.click(),
 								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
-								children: /* @__PURE__ */ B(dt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: /* @__PURE__ */ B(mt, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 321,
+									lineNumber: 382,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 315,
+								lineNumber: 376,
 								columnNumber: 15
 							}, void 0),
 							/* @__PURE__ */ B("button", {
@@ -1072,27 +1121,27 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 								title: "Delete image",
 								onClick: i,
 								className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/20 dark:hover:text-red-400",
-								children: /* @__PURE__ */ B(st, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: /* @__PURE__ */ B(ut, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 331,
+									lineNumber: 392,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 325,
+								lineNumber: 386,
 								columnNumber: 15
 							}, void 0)
 						]
 					}, void 0, !0, {
 						fileName: W,
-						lineNumber: 189,
+						lineNumber: 230,
 						columnNumber: 13
 					}, void 0),
-					S && n && k && /* @__PURE__ */ B("div", {
+					T && n && A && /* @__PURE__ */ B("div", {
 						contentEditable: !1,
 						onMouseDown: (e) => e.stopPropagation(),
 						onKeyDown: (e) => {
-							e.key === "Enter" ? (e.preventDefault(), M()) : e.key === "Escape" && C(!1);
+							e.key === "Enter" ? (e.preventDefault(), F()) : e.key === "Escape" && E(!1);
 						},
 						className: "no-print absolute top-2 left-1/2 z-30 w-72 -translate-x-1/2 rounded-xl border border-[#E4E7EC] bg-white p-3.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
 						children: [/* @__PURE__ */ B("div", {
@@ -1102,25 +1151,25 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 								children: "Image Metadata & Link"
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 352,
+								lineNumber: 413,
 								columnNumber: 17
 							}, void 0), /* @__PURE__ */ B("button", {
 								type: "button",
-								onClick: () => C(!1),
+								onClick: () => E(!1),
 								className: "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200",
-								children: /* @__PURE__ */ B(pt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: /* @__PURE__ */ B(gt, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: W,
-									lineNumber: 360,
+									lineNumber: 421,
 									columnNumber: 19
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 355,
+								lineNumber: 416,
 								columnNumber: 17
 							}, void 0)]
 						}, void 0, !0, {
 							fileName: W,
-							lineNumber: 351,
+							lineNumber: 412,
 							columnNumber: 15
 						}, void 0), /* @__PURE__ */ B("div", {
 							className: "space-y-2.5",
@@ -1130,21 +1179,21 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 									children: "Alt text (accessibility & SEO)"
 								}, void 0, !1, {
 									fileName: W,
-									lineNumber: 365,
+									lineNumber: 426,
 									columnNumber: 19
 								}, void 0), /* @__PURE__ */ B("input", {
 									type: "text",
-									value: w,
-									onChange: (e) => T(e.target.value),
+									value: D,
+									onChange: (e) => ee(e.target.value),
 									placeholder: "Describe this image...",
 									className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
 								}, void 0, !1, {
 									fileName: W,
-									lineNumber: 368,
+									lineNumber: 429,
 									columnNumber: 19
 								}, void 0)] }, void 0, !0, {
 									fileName: W,
-									lineNumber: 364,
+									lineNumber: 425,
 									columnNumber: 17
 								}, void 0),
 								/* @__PURE__ */ B("div", { children: [/* @__PURE__ */ B("label", {
@@ -1152,302 +1201,336 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 									children: "Click-through URL (optional)"
 								}, void 0, !1, {
 									fileName: W,
-									lineNumber: 377,
+									lineNumber: 438,
 									columnNumber: 19
 								}, void 0), /* @__PURE__ */ B("input", {
 									type: "text",
-									value: E,
-									onChange: (e) => D(e.target.value),
+									value: te,
+									onChange: (e) => ne(e.target.value),
 									placeholder: "https://example.com",
 									className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
 								}, void 0, !1, {
 									fileName: W,
-									lineNumber: 380,
+									lineNumber: 441,
 									columnNumber: 19
 								}, void 0)] }, void 0, !0, {
 									fileName: W,
-									lineNumber: 376,
+									lineNumber: 437,
 									columnNumber: 17
 								}, void 0),
-								ee && /* @__PURE__ */ B("p", {
+								re && /* @__PURE__ */ B("p", {
 									className: "text-[11px] text-red-500",
-									children: ee
+									children: re
 								}, void 0, !1, {
 									fileName: W,
-									lineNumber: 388,
+									lineNumber: 449,
 									columnNumber: 31
 								}, void 0),
 								/* @__PURE__ */ B("div", {
 									className: "flex justify-end gap-2 pt-1",
 									children: [/* @__PURE__ */ B("button", {
 										type: "button",
-										onClick: () => C(!1),
+										onClick: () => E(!1),
 										className: "rounded-lg px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
 										children: "Cancel"
 									}, void 0, !1, {
 										fileName: W,
-										lineNumber: 390,
+										lineNumber: 451,
 										columnNumber: 19
 									}, void 0), /* @__PURE__ */ B("button", {
 										type: "button",
-										onClick: M,
+										onClick: F,
 										className: "flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700",
-										children: [/* @__PURE__ */ B(N, { className: "h-3 w-3" }, void 0, !1, {
+										children: [/* @__PURE__ */ B(pe, { className: "h-3 w-3" }, void 0, !1, {
 											fileName: W,
-											lineNumber: 402,
+											lineNumber: 463,
 											columnNumber: 21
 										}, void 0), "Save"]
 									}, void 0, !0, {
 										fileName: W,
-										lineNumber: 397,
+										lineNumber: 458,
 										columnNumber: 19
 									}, void 0)]
 								}, void 0, !0, {
 									fileName: W,
-									lineNumber: 389,
+									lineNumber: 450,
 									columnNumber: 17
 								}, void 0)
 							]
 						}, void 0, !0, {
 							fileName: W,
-							lineNumber: 363,
+							lineNumber: 424,
 							columnNumber: 15
 						}, void 0)]
 					}, void 0, !0, {
 						fileName: W,
-						lineNumber: 338,
+						lineNumber: 399,
 						columnNumber: 13
 					}, void 0),
 					/* @__PURE__ */ B("input", {
-						ref: d,
+						ref: f,
 						type: "file",
 						accept: "image/*",
 						style: { display: "none" },
 						onChange: (e) => {
 							let t = e.target.files?.[0];
-							t && oe(t), e.target.value = "";
+							t && fe(t), e.target.value = "";
 						}
 					}, void 0, !1, {
 						fileName: W,
-						lineNumber: 411,
+						lineNumber: 472,
 						columnNumber: 11
 					}, void 0),
 					/* @__PURE__ */ B("div", {
-						className: `relative overflow-hidden ${It[c.radius || "md"]} ${c.border ? "border border-[#CBD2DF] bg-white p-1.5 dark:border-[#33415C] dark:bg-[#171E2E]" : ""}`,
+						"data-drag-handle": A && !p ? "" : void 0,
+						draggable: A && !p,
+						onDragStart: () => g(!0),
+						onDragEnd: () => g(!1),
+						onDoubleClick: () => {
+							!k && u.src && w(!0);
+						},
+						className: `relative overflow-hidden ${Bt[u.radius || "md"]} ${A && !p ? "cursor-grab active:cursor-grabbing" : ""} ${u.border ? "border border-[#CBD2DF] bg-white p-1.5 dark:border-[#33415C] dark:bg-[#171E2E]" : ""}`,
 						children: [
-							re || !c.src ? /* @__PURE__ */ B("div", {
+							A && !k && u.src && /* @__PURE__ */ B("div", {
+								"data-drag-handle": "",
+								draggable: !0,
+								contentEditable: !1,
+								title: "Drag to move image",
+								className: `no-print absolute top-2 left-2 z-20 flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-slate-900/75 px-2 text-[11px] font-medium text-white shadow-sm backdrop-blur-xs transition-opacity cursor-grab active:cursor-grabbing ${n || h ? "opacity-100" : "opacity-0 group-hover:opacity-95"}`,
+								children: [/* @__PURE__ */ B(Ce, { className: "h-3.5 w-3.5" }, void 0, !1, {
+									fileName: W,
+									lineNumber: 514,
+									columnNumber: 17
+								}, void 0), /* @__PURE__ */ B("span", { children: "Move" }, void 0, !1, {
+									fileName: W,
+									lineNumber: 515,
+									columnNumber: 17
+								}, void 0)]
+							}, void 0, !0, {
+								fileName: W,
+								lineNumber: 503,
+								columnNumber: 15
+							}, void 0),
+							k || !u.src ? /* @__PURE__ */ B("div", {
 								className: "flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-lg bg-[#F1F3F7] p-6 text-center dark:bg-[#171E2E]",
 								children: [
-									/* @__PURE__ */ B(I, { className: "h-7 w-7 text-slate-400" }, void 0, !1, {
+									/* @__PURE__ */ B(Oe, { className: "h-7 w-7 text-slate-400" }, void 0, !1, {
 										fileName: W,
-										lineNumber: 433,
+										lineNumber: 521,
 										columnNumber: 17
 									}, void 0),
 									/* @__PURE__ */ B("p", {
 										className: "text-sm font-medium text-slate-700 dark:text-slate-200",
-										children: c.alt || "Image unavailable"
+										children: u.alt || "Image unavailable"
 									}, void 0, !1, {
 										fileName: W,
-										lineNumber: 434,
+										lineNumber: 522,
 										columnNumber: 17
 									}, void 0),
-									k && /* @__PURE__ */ B("button", {
+									A && /* @__PURE__ */ B("button", {
 										type: "button",
-										onClick: () => d.current?.click(),
+										onMouseDown: (e) => e.stopPropagation(),
+										onClick: () => f.current?.click(),
 										className: "mt-1 rounded-lg border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-200",
 										children: "Replace Image"
 									}, void 0, !1, {
 										fileName: W,
-										lineNumber: 438,
+										lineNumber: 526,
 										columnNumber: 19
 									}, void 0)
 								]
 							}, void 0, !0, {
 								fileName: W,
-								lineNumber: 432,
+								lineNumber: 520,
 								columnNumber: 15
 							}, void 0) : /* @__PURE__ */ B("img", {
-								src: c.src,
-								alt: c.alt || c.caption || "Inserted document image",
-								title: c.title || void 0,
+								src: u.src,
+								alt: u.alt || u.caption || "Inserted document image",
+								title: u.title || void 0,
 								referrerPolicy: "no-referrer",
-								onError: () => ie(!0),
-								onDoubleClick: () => x(!0),
-								className: `block h-auto w-full object-cover ${It[c.radius || "md"]}`,
+								onError: () => oe(!0),
+								className: `pointer-events-none block h-auto w-full select-none object-cover ${Bt[u.radius || "md"]}`,
 								draggable: !1
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 448,
+								lineNumber: 537,
 								columnNumber: 15
 							}, void 0),
-							ne && /* @__PURE__ */ B("div", {
+							ae && /* @__PURE__ */ B("div", {
 								className: "absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[1px]",
 								children: /* @__PURE__ */ B("div", {
 									className: "rounded-lg bg-slate-900/90 px-3.5 py-2 text-xs font-medium text-white shadow",
 									children: "Uploading image..."
 								}, void 0, !1, {
 									fileName: W,
-									lineNumber: 463,
+									lineNumber: 551,
 									columnNumber: 17
 								}, void 0)
 							}, void 0, !1, {
 								fileName: W,
-								lineNumber: 462,
+								lineNumber: 550,
 								columnNumber: 15
 							}, void 0),
-							f && /* @__PURE__ */ B("div", {
+							p && /* @__PURE__ */ B("div", {
 								className: "pointer-events-none absolute right-2.5 bottom-2.5 rounded-md bg-slate-900/85 px-2 py-1 font-mono text-[11px] font-medium tabular-nums text-white shadow",
 								children: [
-									m || c.width,
+									_ || u.width,
 									" · ",
-									g,
+									y,
 									"px"
 								]
 							}, void 0, !0, {
 								fileName: W,
-								lineNumber: 471,
+								lineNumber: 559,
 								columnNumber: 15
 							}, void 0)
 						]
 					}, void 0, !0, {
 						fileName: W,
-						lineNumber: 424,
+						lineNumber: 485,
 						columnNumber: 11
 					}, void 0),
-					k && /* @__PURE__ */ B(z, { children: [
+					A && /* @__PURE__ */ B(z, { children: [
 						/* @__PURE__ */ B("div", {
 							contentEditable: !1,
-							onPointerDown: (e) => A("left", e),
+							draggable: !1,
+							onMouseDown: (e) => e.stopPropagation(),
+							onPointerDown: (e) => N("left", e),
 							title: "Drag to resize",
-							className: `no-print absolute top-1/2 left-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${n || f ? "opacity-100" : "opacity-0 group-hover:opacity-80"}`
+							className: `no-print absolute top-1/2 left-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${n || p ? "opacity-100" : "opacity-0 group-hover:opacity-80"}`
 						}, void 0, !1, {
 							fileName: W,
-							lineNumber: 480,
+							lineNumber: 568,
 							columnNumber: 15
 						}, void 0),
 						/* @__PURE__ */ B("div", {
 							contentEditable: !1,
-							onPointerDown: (e) => A("right", e),
+							draggable: !1,
+							onMouseDown: (e) => e.stopPropagation(),
+							onPointerDown: (e) => N("right", e),
 							title: "Drag to resize",
-							className: `no-print absolute top-1/2 right-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${n || f ? "opacity-100" : "opacity-0 group-hover:opacity-80"}`
+							className: `no-print absolute top-1/2 right-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${n || p ? "opacity-100" : "opacity-0 group-hover:opacity-80"}`
 						}, void 0, !1, {
 							fileName: W,
-							lineNumber: 488,
+							lineNumber: 578,
 							columnNumber: 15
 						}, void 0),
 						/* @__PURE__ */ B("div", {
 							contentEditable: !1,
-							onPointerDown: (e) => A("right", e),
+							draggable: !1,
+							onMouseDown: (e) => e.stopPropagation(),
+							onPointerDown: (e) => N("right", e),
 							title: "Drag corner to resize",
-							className: `no-print absolute right-1.5 bottom-1.5 z-20 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border-2 border-white bg-[#2563EB] shadow transition-opacity ${n || f ? "opacity-100" : "opacity-0 group-hover:opacity-90"}`
+							className: `no-print absolute right-1.5 bottom-1.5 z-20 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border-2 border-white bg-[#2563EB] shadow transition-opacity ${n || p ? "opacity-100" : "opacity-0 group-hover:opacity-90"}`
 						}, void 0, !1, {
 							fileName: W,
-							lineNumber: 496,
+							lineNumber: 588,
 							columnNumber: 15
 						}, void 0)
 					] }, void 0, !0, {
 						fileName: W,
-						lineNumber: 479,
+						lineNumber: 567,
 						columnNumber: 13
 					}, void 0)
 				]
 			}, void 0, !0, {
 				fileName: W,
-				lineNumber: 179,
+				lineNumber: 220,
 				columnNumber: 9
-			}, void 0), (k || c.caption) && /* @__PURE__ */ B("figcaption", {
+			}, void 0), (A || u.caption) && /* @__PURE__ */ B("figcaption", {
 				contentEditable: !1,
+				onMouseDown: (e) => e.stopPropagation(),
 				className: "mt-2",
-				children: k ? /* @__PURE__ */ B("input", {
+				children: A ? /* @__PURE__ */ B("input", {
 					type: "text",
-					value: c.caption || "",
+					value: u.caption || "",
 					onChange: (e) => t({ caption: e.target.value }),
 					placeholder: "Add a caption...",
 					className: "w-full bg-transparent text-center text-xs text-slate-500 outline-none placeholder:text-slate-400/70 focus:text-slate-800 dark:text-slate-400 dark:focus:text-slate-200"
 				}, void 0, !1, {
 					fileName: W,
-					lineNumber: 512,
+					lineNumber: 610,
 					columnNumber: 15
 				}, void 0) : /* @__PURE__ */ B("span", {
 					className: "block text-center text-xs text-slate-500 dark:text-slate-400",
-					children: c.caption
+					children: u.caption
 				}, void 0, !1, {
 					fileName: W,
-					lineNumber: 520,
+					lineNumber: 618,
 					columnNumber: 15
 				}, void 0)
 			}, void 0, !1, {
 				fileName: W,
-				lineNumber: 510,
+				lineNumber: 604,
 				columnNumber: 11
 			}, void 0)]
 		}, void 0, !0, {
 			fileName: W,
-			lineNumber: 172,
+			lineNumber: 211,
 			columnNumber: 7
 		}, void 0),
-		v && c.src && /* @__PURE__ */ B(Ft, {
-			src: c.src,
-			onClose: () => y(!1),
-			onApply: oe
+		x && u.src && /* @__PURE__ */ B(zt, {
+			src: u.src,
+			onClose: () => S(!1),
+			onApply: fe
 		}, void 0, !1, {
 			fileName: W,
-			lineNumber: 530,
+			lineNumber: 628,
 			columnNumber: 9
 		}, void 0),
-		b && c.src && (typeof document < "u" ? yt(/* @__PURE__ */ B("div", {
+		C && u.src && (typeof document < "u" ? St(/* @__PURE__ */ B("div", {
 			className: "noman-editor-portal fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/88 p-6 backdrop-blur-xs",
-			onClick: () => x(!1),
+			onClick: () => w(!1),
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-label": "Image preview",
 			children: [
 				/* @__PURE__ */ B("button", {
 					type: "button",
-					onClick: () => x(!1),
+					onClick: () => w(!1),
 					className: "absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20",
 					"aria-label": "Close preview",
-					children: /* @__PURE__ */ B(pt, { className: "h-5 w-5" }, void 0, !1, {
+					children: /* @__PURE__ */ B(gt, { className: "h-5 w-5" }, void 0, !1, {
 						fileName: W,
-						lineNumber: 555,
+						lineNumber: 653,
 						columnNumber: 19
 					}, void 0)
 				}, void 0, !1, {
 					fileName: W,
-					lineNumber: 549,
+					lineNumber: 647,
 					columnNumber: 17
 				}, void 0),
 				/* @__PURE__ */ B("img", {
-					src: c.src,
-					alt: c.alt || c.caption || "Preview",
+					src: u.src,
+					alt: u.alt || u.caption || "Preview",
 					referrerPolicy: "no-referrer",
 					className: "max-h-[82vh] max-w-[90vw] rounded-xl object-contain shadow-2xl",
 					onClick: (e) => e.stopPropagation()
 				}, void 0, !1, {
 					fileName: W,
-					lineNumber: 557,
+					lineNumber: 655,
 					columnNumber: 17
 				}, void 0),
-				c.caption && /* @__PURE__ */ B("p", {
+				u.caption && /* @__PURE__ */ B("p", {
 					className: "mt-4 max-w-2xl text-center text-sm text-slate-200",
-					children: c.caption
+					children: u.caption
 				}, void 0, !1, {
 					fileName: W,
-					lineNumber: 565,
+					lineNumber: 663,
 					columnNumber: 19
 				}, void 0)
 			]
 		}, void 0, !0, {
 			fileName: W,
-			lineNumber: 542,
+			lineNumber: 640,
 			columnNumber: 15
 		}, void 0), document.body) : null)
 	] }, void 0, !0, {
 		fileName: W,
-		lineNumber: 171,
+		lineNumber: 210,
 		columnNumber: 5
 	}, void 0);
-}, Bt = ht.create({
+}, Wt = vt.create({
 	name: "dynamicImage",
 	group: "block",
 	atom: !0,
@@ -1541,7 +1624,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			t.caption.trim()
 		]), [
 			"figure",
-			gt({
+			yt({
 				"data-type": "dynamic-image",
 				"data-align": t.align || "center",
 				"data-width": t.width || "100%",
@@ -1554,7 +1637,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 		];
 	},
 	addNodeView() {
-		return u(zt);
+		return u(Ut);
 	},
 	addCommands() {
 		return { insertDynamicImage: (e) => ({ commands: t }) => {
@@ -1575,15 +1658,15 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			}, { type: "paragraph" }]) : !1;
 		} };
 	}
-}), G = "/app/applet/src/components/editor/extensions/CustomBlocks.tsx", Vt = {
+}), G = "/app/applet/src/components/editor/extensions/CustomBlocks.tsx", Gt = {
 	info: {
 		label: "Info",
-		icon: L,
+		icon: Me,
 		color: "text-blue-600 dark:text-blue-400"
 	},
 	tip: {
 		label: "Tip",
-		icon: je,
+		icon: Pe,
 		color: "text-emerald-600 dark:text-emerald-400"
 	},
 	warning: {
@@ -1593,11 +1676,11 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 	},
 	note: {
 		label: "Note",
-		icon: nt,
+		icon: at,
 		color: "text-slate-600 dark:text-slate-300"
 	}
-}, Ht = ({ node: e, updateAttributes: t, editor: n, deleteNode: r }) => {
-	let i = e.attrs.variant || "info", a = Vt[i] || Vt.info, o = a.icon, s = [
+}, Kt = ({ node: e, updateAttributes: t, editor: n, deleteNode: r }) => {
+	let i = e.attrs.variant || "info", a = Gt[i] || Gt.info, o = a.icon, s = [
 		"info",
 		"tip",
 		"warning",
@@ -1648,7 +1731,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 					onClick: r,
 					title: "Remove callout",
 					className: "opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-slate-400 hover:text-red-500",
-					children: /* @__PURE__ */ B(st, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: /* @__PURE__ */ B(ut, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: G,
 						lineNumber: 112,
 						columnNumber: 13
@@ -1669,7 +1752,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 		lineNumber: 82,
 		columnNumber: 5
 	}, void 0);
-}, Ut = ht.create({
+}, qt = vt.create({
 	name: "callout",
 	group: "block",
 	content: "block+",
@@ -1687,12 +1770,12 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 	renderHTML({ HTMLAttributes: e }) {
 		return [
 			"div",
-			gt({ "data-type": "callout" }, e),
+			yt({ "data-type": "callout" }, e),
 			0
 		];
 	},
 	addNodeView() {
-		return u(Ht);
+		return u(Kt);
 	},
 	addCommands() {
 		return {
@@ -1700,7 +1783,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			toggleCallout: (e = "info") => ({ commands: t }) => t.toggleWrap(this.name, { variant: e })
 		};
 	}
-}), Wt = ({ node: e, updateAttributes: t, editor: n, deleteNode: r }) => {
+}), Jt = ({ node: e, updateAttributes: t, editor: n, deleteNode: r }) => {
 	let [i, a] = o(!0), s = e.attrs.title || "Toggle section";
 	return /* @__PURE__ */ B(l, {
 		as: "div",
@@ -1716,11 +1799,11 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 					onClick: () => a((e) => !e),
 					className: "flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
 					"aria-label": i ? "Collapse section" : "Expand section",
-					children: i ? /* @__PURE__ */ B(fe, { className: "h-4 w-4" }, void 0, !1, {
+					children: i ? /* @__PURE__ */ B(P, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: G,
 						lineNumber: 187,
 						columnNumber: 21
-					}, void 0) : /* @__PURE__ */ B(pe, { className: "h-4 w-4" }, void 0, !1, {
+					}, void 0) : /* @__PURE__ */ B(me, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: G,
 						lineNumber: 187,
 						columnNumber: 59
@@ -1747,7 +1830,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 					onClick: r,
 					title: "Delete toggle block",
 					className: "opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-slate-400 hover:text-red-500",
-					children: /* @__PURE__ */ B(st, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: /* @__PURE__ */ B(ut, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: G,
 						lineNumber: 204,
 						columnNumber: 13
@@ -1779,7 +1862,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 		lineNumber: 171,
 		columnNumber: 5
 	}, void 0);
-}, Gt = ht.create({
+}, Yt = vt.create({
 	name: "toggleBlock",
 	group: "block",
 	content: "block+",
@@ -1797,7 +1880,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 	renderHTML({ node: e, HTMLAttributes: t }) {
 		return [
 			"details",
-			gt({
+			yt({
 				"data-type": "toggle-block",
 				open: "open"
 			}, t),
@@ -1814,7 +1897,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 		];
 	},
 	addNodeView() {
-		return u(Wt);
+		return u(Jt);
 	},
 	addCommands() {
 		return { insertToggleBlock: (e = "Collapsible details") => ({ commands: t }) => t.insertContent({
@@ -1829,7 +1912,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			}]
 		}) };
 	}
-}), Kt = ht.create({
+}), Xt = vt.create({
 	name: "videoEmbed",
 	group: "block",
 	atom: !0,
@@ -1837,14 +1920,14 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 	addAttributes() {
 		return { src: {
 			default: null,
-			parseHTML: (e) => Dt(e.querySelector("iframe")?.getAttribute("src") || e.getAttribute("data-src") || "")
+			parseHTML: (e) => jt(e.querySelector("iframe")?.getAttribute("src") || e.getAttribute("data-src") || "")
 		} };
 	},
 	parseHTML() {
 		return [{ tag: "div[data-type=\"video-embed\"]" }];
 	},
 	renderHTML({ node: e }) {
-		let t = Dt(e.attrs.src || "");
+		let t = jt(e.attrs.src || "");
 		return t ? [
 			"div",
 			{
@@ -1868,14 +1951,14 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 	},
 	addCommands() {
 		return { insertVideoEmbed: (e) => ({ commands: t }) => {
-			let n = Dt(e);
+			let n = jt(e);
 			return n ? t.insertContent({
 				type: this.name,
 				attrs: { src: n }
 			}) : !1;
 		} };
 	}
-}), qt = ht.create({
+}), Zt = vt.create({
 	name: "pageBreak",
 	group: "block",
 	atom: !0,
@@ -1891,7 +1974,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 	addCommands() {
 		return { insertPageBreak: () => ({ commands: e }) => e.insertContent([{ type: this.name }, { type: "paragraph" }]) };
 	}
-}), Jt = mt.create({
+}), Qt = _t.create({
 	name: "indent",
 	addGlobalAttributes() {
 		return [{
@@ -1938,7 +2021,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			outdent: () => e(-1)
 		};
 	}
-}), Yt = C.extend({ addAttributes() {
+}), $t = C.extend({ addAttributes() {
 	return {
 		...this.parent?.(),
 		backgroundColor: {
@@ -1947,7 +2030,7 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			renderHTML: (e) => e.backgroundColor ? { style: `background-color: ${e.backgroundColor}` } : {}
 		}
 	};
-} }), Xt = w.extend({ addAttributes() {
+} }), en = w.extend({ addAttributes() {
 	return {
 		...this.parent?.(),
 		backgroundColor: {
@@ -1956,8 +2039,8 @@ var zt = ({ node: e, updateAttributes: t, selected: n, editor: r, deleteNode: i,
 			renderHTML: (e) => e.backgroundColor ? { style: `background-color: ${e.backgroundColor}` } : {}
 		}
 	};
-} }), K = new xt("scribeKitSearch");
-function Zt(e, t, n) {
+} }), K = new Tt("scribeKitSearch");
+function tn(e, t, n) {
 	if (!t) return [];
 	let r = [], i = n ? t : t.toLowerCase();
 	return e.descendants((e, a) => {
@@ -1969,7 +2052,7 @@ function Zt(e, t, n) {
 		}), s = o.indexOf(i, s + Math.max(1, t.length));
 	}), r;
 }
-var Qt = mt.create({
+var nn = _t.create({
 	name: "searchAndReplace",
 	addStorage() {
 		return {
@@ -2043,17 +2126,17 @@ var Qt = mt.create({
 	},
 	addProseMirrorPlugins() {
 		let e = this.storage;
-		return [new bt({
+		return [new wt({
 			key: K,
 			state: {
-				init: () => Ct.empty,
+				init: () => Dt.empty,
 				apply: (t, n, r, i) => {
-					if (!e.searchTerm) return e.results = [], e.currentIndex = 0, Ct.empty;
+					if (!e.searchTerm) return e.results = [], e.currentIndex = 0, Dt.empty;
 					if (t.docChanged || t.getMeta(K)) {
-						let t = Zt(i.doc, e.searchTerm, e.caseSensitive);
+						let t = tn(i.doc, e.searchTerm, e.caseSensitive);
 						e.results = t, e.currentIndex >= t.length && (e.currentIndex = Math.max(0, t.length - 1));
-						let n = t.map((t, n) => St.inline(t.from, t.to, { class: n === e.currentIndex ? "sk-search-match-active" : "sk-search-match" }));
-						return Ct.create(i.doc, n);
+						let n = t.map((t, n) => Et.inline(t.from, t.to, { class: n === e.currentIndex ? "sk-search-match-active" : "sk-search-match" }));
+						return Dt.create(i.doc, n);
 					}
 					return n.map(t.mapping, t.doc);
 				}
@@ -2063,7 +2146,7 @@ var Qt = mt.create({
 			} }
 		})];
 	}
-}), q = "/app/applet/src/components/editor/components/CodeBlockView.tsx", $t = [
+}), q = "/app/applet/src/components/editor/components/CodeBlockView.tsx", rn = [
 	{
 		value: "",
 		label: "Plain Text"
@@ -2112,7 +2195,7 @@ var Qt = mt.create({
 		value: "markdown",
 		label: "Markdown"
 	}
-], en = ({ node: e, updateAttributes: t, editor: n }) => {
+], an = ({ node: e, updateAttributes: t, editor: n }) => {
 	let [r, i] = o(!1), a = e.attrs.language || "";
 	return /* @__PURE__ */ B(l, {
 		className: "my-4 overflow-hidden rounded-xl border border-[#232B3D] bg-[#0F141F]",
@@ -2125,7 +2208,7 @@ var Qt = mt.create({
 				onChange: (e) => t({ language: e.target.value }),
 				"aria-label": "Code language",
 				className: "rounded-md bg-transparent text-xs font-medium text-slate-300 outline-none focus:text-white disabled:opacity-80",
-				children: $t.map((e) => /* @__PURE__ */ B("option", {
+				children: rn.map((e) => /* @__PURE__ */ B("option", {
 					value: e.value,
 					className: "bg-[#151C2B] text-slate-100",
 					children: e.label
@@ -2146,7 +2229,7 @@ var Qt = mt.create({
 					} catch {}
 				},
 				className: "flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors",
-				children: r ? /* @__PURE__ */ B(z, { children: [/* @__PURE__ */ B(N, { className: "h-3.5 w-3.5 text-emerald-400" }, void 0, !1, {
+				children: r ? /* @__PURE__ */ B(z, { children: [/* @__PURE__ */ B(pe, { className: "h-3.5 w-3.5 text-emerald-400" }, void 0, !1, {
 					fileName: q,
 					lineNumber: 65,
 					columnNumber: 15
@@ -2196,7 +2279,7 @@ var Qt = mt.create({
 		lineNumber: 39,
 		columnNumber: 5
 	}, void 0);
-}, J = "/app/applet/src/components/editor/components/Toolbar.tsx", tn = [
+}, J = "/app/applet/src/components/editor/components/Toolbar.tsx", on = [
 	{
 		label: "Default Sans",
 		value: ""
@@ -2217,7 +2300,7 @@ var Qt = mt.create({
 		label: "System UI",
 		value: "system-ui, sans-serif"
 	}
-], nn = [
+], sn = [
 	"12px",
 	"14px",
 	"15px",
@@ -2228,7 +2311,7 @@ var Qt = mt.create({
 	"30px",
 	"36px",
 	"48px"
-], rn = [
+], cn = [
 	{
 		label: "Tight (1.25)",
 		value: "1.25"
@@ -2245,7 +2328,7 @@ var Qt = mt.create({
 		label: "Relaxed (2.0)",
 		value: "2.0"
 	}
-], an = [
+], ln = [
 	"#111827",
 	"#4B5563",
 	"#DC2626",
@@ -2258,7 +2341,7 @@ var Qt = mt.create({
 	"#9333EA",
 	"#DB2777",
 	"#FFFFFF"
-], on = [
+], un = [
 	"#FEF08A",
 	"#FDE68A",
 	"#BBF7D0",
@@ -2267,7 +2350,7 @@ var Qt = mt.create({
 	"#FBCFE8",
 	"#FED7AA",
 	"#E2E8F0"
-], sn = /* @__PURE__ */ "©.®.™.§.¶.†.‡.•.….—.–.«.».±.×.÷.≠.≤.≥.≈.∞.√.∑.∏.∫.∂.°.µ.π.Ω.α.β.γ.δ.λ.θ.←.→.↑.↓.↔.⇒.⇔.✓.✕.★.€.£.¥.৳".split("."), cn = /* @__PURE__ */ "😀.😊.🙌.👏.🔥.✨.💡.🚀.🎯.✅.⚠️.📌.📝.📚.📊.📈.🎨.📸.💻.⚙️.🔒.🌐.📦.🎉.👍.👎.❤️.💬.📅.⏱️.🧭.🛠️".split("."), Y = ({ title: e, active: t, disabled: n, onClick: r, children: i }) => /* @__PURE__ */ B("button", {
+], dn = /* @__PURE__ */ "©.®.™.§.¶.†.‡.•.….—.–.«.».±.×.÷.≠.≤.≥.≈.∞.√.∑.∏.∫.∂.°.µ.π.Ω.α.β.γ.δ.λ.θ.←.→.↑.↓.↔.⇒.⇔.✓.✕.★.€.£.¥.৳".split("."), fn = /* @__PURE__ */ "😀.😊.🙌.👏.🔥.✨.💡.🚀.🎯.✅.⚠️.📌.📝.📚.📊.📈.🎨.📸.💻.⚙️.🔒.🌐.📦.🎉.👍.👎.❤️.💬.📅.⏱️.🧭.🛠️".split("."), Y = ({ title: e, active: t, disabled: n, onClick: r, children: i }) => /* @__PURE__ */ B("button", {
 	type: "button",
 	title: e,
 	disabled: n,
@@ -2279,11 +2362,11 @@ var Qt = mt.create({
 	fileName: J,
 	lineNumber: 141,
 	columnNumber: 3
-}, void 0), ln = () => /* @__PURE__ */ B("div", { className: "mx-1 h-5 w-px shrink-0 bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
+}, void 0), pn = () => /* @__PURE__ */ B("div", { className: "mx-1 h-5 w-px shrink-0 bg-[#E4E7EC] dark:bg-[#232B3D]" }, void 0, !1, {
 	fileName: J,
 	lineNumber: 158,
 	columnNumber: 3
-}, void 0), un = ({ editor: e, mode: t, tools: r, isFullscreen: i, showFindReplace: s, stickyToolbar: c = !1, stickyTopOffset: l = "0px", onToggleFullscreen: u, onToggleFindReplace: d, onOpenImageModal: f, onNotify: p }) => {
+}, void 0), mn = ({ editor: e, mode: t, tools: r, isFullscreen: i, showFindReplace: s, stickyToolbar: c = !1, stickyTopOffset: l = "0px", onToggleFullscreen: u, onToggleFindReplace: d, onOpenImageModal: f, onNotify: p }) => {
 	let m = a(null), [h, g] = o(null), [_, v] = o("#2563EB"), [y, b] = o(""), [x, S] = o(!0), [C, w] = o(""), [T, E] = o({
 		rows: 3,
 		cols: 3
@@ -2299,10 +2382,10 @@ var Qt = mt.create({
 	}, ee = () => {
 		for (let t = 1; t <= 6; t++) if (e.isActive("heading", { level: t })) return `Heading ${t}`;
 		return e.isActive("blockquote") ? "Quote" : e.isActive("callout") ? "Callout" : e.isActive("codeBlock") ? "Code Block" : "Paragraph";
-	}, te = e.getAttributes("textStyle").fontFamily || "", ne = tn.find((e) => e.value === te)?.label || "Default Sans", O = e.getAttributes("textStyle").fontSize || "16px", re = e.getAttributes("textStyle").color || "", ie = (t) => {
-		let n = Math.max(10, Math.min(72, (parseInt(O, 10) || 16) + t));
+	}, te = e.getAttributes("textStyle").fontFamily || "", ne = on.find((e) => e.value === te)?.label || "Default Sans", re = e.getAttributes("textStyle").fontSize || "16px", ie = e.getAttributes("textStyle").color || "", ae = (t) => {
+		let n = Math.max(10, Math.min(72, (parseInt(re, 10) || 16) + t));
 		e.chain().focus().setFontSize(`${n}px`).run();
-	}, k = () => {
+	}, O = () => {
 		if (!y.trim()) {
 			e.chain().focus().unsetLink().run(), g(null);
 			return;
@@ -2313,10 +2396,10 @@ var Qt = mt.create({
 			target: x ? "_blank" : null,
 			rel: x ? "noopener noreferrer" : null
 		}).run(), g(null)) : p?.("Enter a valid http://, https://, or mailto: URL", "error");
-	}, ae = () => {
-		let t = Dt(C);
+	}, k = () => {
+		let t = jt(C);
 		t ? (e.chain().focus().insertVideoEmbed(t).run(), w(""), g(null), p?.("Video embedded", "success")) : p?.("Only valid YouTube or Vimeo URLs are supported", "error");
-	}, M = t === "minimal", N = t === "compact";
+	}, M = t === "minimal", le = t === "compact";
 	return /* @__PURE__ */ B("div", {
 		ref: m,
 		style: c || i ? { top: i ? "0px" : l } : void 0,
@@ -2327,7 +2410,7 @@ var Qt = mt.create({
 					title: "Undo (Ctrl/Cmd+Z)",
 					disabled: !e.can().undo(),
 					onClick: () => e.chain().focus().undo().run(),
-					children: /* @__PURE__ */ B(lt, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(ft, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 275,
 						columnNumber: 13
@@ -2341,7 +2424,7 @@ var Qt = mt.create({
 					title: "Redo (Ctrl/Cmd+Shift+Z)",
 					disabled: !e.can().redo(),
 					onClick: () => e.chain().focus().redo().run(),
-					children: /* @__PURE__ */ B(We, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(qe, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 282,
 						columnNumber: 13
@@ -2351,7 +2434,7 @@ var Qt = mt.create({
 					lineNumber: 277,
 					columnNumber: 11
 				}, void 0),
-				/* @__PURE__ */ B(ln, {}, void 0, !1, {
+				/* @__PURE__ */ B(pn, {}, void 0, !1, {
 					fileName: J,
 					lineNumber: 284,
 					columnNumber: 11
@@ -2372,7 +2455,7 @@ var Qt = mt.create({
 						fileName: J,
 						lineNumber: 297,
 						columnNumber: 13
-					}, void 0), /* @__PURE__ */ B(fe, { className: "h-3.5 w-3.5 opacity-60" }, void 0, !1, {
+					}, void 0), /* @__PURE__ */ B(P, { className: "h-3.5 w-3.5 opacity-60" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 298,
 						columnNumber: 13
@@ -2450,12 +2533,12 @@ var Qt = mt.create({
 								{
 									id: "info",
 									label: "Info Callout",
-									icon: L
+									icon: Me
 								},
 								{
 									id: "tip",
 									label: "Tip Callout",
-									icon: je
+									icon: Pe
 								},
 								{
 									id: "warning",
@@ -2465,7 +2548,7 @@ var Qt = mt.create({
 								{
 									id: "note",
 									label: "Note Callout",
-									icon: nt
+									icon: at
 								}
 							].map((t) => {
 								let n = t.icon;
@@ -2496,7 +2579,7 @@ var Qt = mt.create({
 									e.chain().focus().insertToggleBlock().run(), g(null);
 								},
 								className: "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800",
-								children: [/* @__PURE__ */ B(me, { className: "h-3.5 w-3.5 opacity-75" }, void 0, !1, {
+								children: [/* @__PURE__ */ B(F, { className: "h-3.5 w-3.5 opacity-75" }, void 0, !1, {
 									fileName: J,
 									lineNumber: 384,
 									columnNumber: 21
@@ -2542,7 +2625,7 @@ var Qt = mt.create({
 							fileName: J,
 							lineNumber: 405,
 							columnNumber: 15
-						}, void 0), /* @__PURE__ */ B(fe, { className: "h-3.5 w-3.5 shrink-0 opacity-60" }, void 0, !1, {
+						}, void 0), /* @__PURE__ */ B(P, { className: "h-3.5 w-3.5 shrink-0 opacity-60" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 406,
 							columnNumber: 15
@@ -2553,7 +2636,7 @@ var Qt = mt.create({
 						columnNumber: 13
 					}, void 0), h === "fontFamily" && /* @__PURE__ */ B("div", {
 						className: "absolute top-9 left-0 z-40 w-44 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
-						children: tn.map((t) => {
+						children: on.map((t) => {
 							let n = te === t.value;
 							return /* @__PURE__ */ B("button", {
 								type: "button",
@@ -2586,9 +2669,9 @@ var Qt = mt.create({
 							type: "button",
 							title: "Decrease font size",
 							onMouseDown: (e) => e.preventDefault(),
-							onClick: () => ie(-2),
+							onClick: () => ae(-2),
 							className: "flex h-8 w-6 items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white",
-							children: /* @__PURE__ */ B(Re, { className: "h-3 w-3" }, void 0, !1, {
+							children: /* @__PURE__ */ B(Ve, { className: "h-3 w-3" }, void 0, !1, {
 								fileName: J,
 								lineNumber: 447,
 								columnNumber: 15
@@ -2604,11 +2687,11 @@ var Qt = mt.create({
 							onMouseDown: (e) => e.preventDefault(),
 							onClick: () => D("fontSize"),
 							className: "flex h-8 items-center gap-1 border-x border-[#E4E7EC] px-2 font-mono text-xs tabular-nums text-slate-800 hover:bg-slate-50 dark:border-[#232B3D] dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap",
-							children: [/* @__PURE__ */ B("span", { children: O }, void 0, !1, {
+							children: [/* @__PURE__ */ B("span", { children: re }, void 0, !1, {
 								fileName: J,
 								lineNumber: 456,
 								columnNumber: 15
-							}, void 0), /* @__PURE__ */ B(fe, { className: "h-3 w-3 opacity-60" }, void 0, !1, {
+							}, void 0), /* @__PURE__ */ B(P, { className: "h-3 w-3 opacity-60" }, void 0, !1, {
 								fileName: J,
 								lineNumber: 457,
 								columnNumber: 15
@@ -2622,9 +2705,9 @@ var Qt = mt.create({
 							type: "button",
 							title: "Increase font size",
 							onMouseDown: (e) => e.preventDefault(),
-							onClick: () => ie(2),
+							onClick: () => ae(2),
 							className: "flex h-8 w-6 items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white",
-							children: /* @__PURE__ */ B(He, { className: "h-3 w-3" }, void 0, !1, {
+							children: /* @__PURE__ */ B(Ge, { className: "h-3 w-3" }, void 0, !1, {
 								fileName: J,
 								lineNumber: 466,
 								columnNumber: 15
@@ -2636,12 +2719,12 @@ var Qt = mt.create({
 						}, void 0),
 						h === "fontSize" && /* @__PURE__ */ B("div", {
 							className: "absolute top-9 left-0 z-40 max-h-56 w-28 overflow-y-auto rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
-							children: nn.map((t) => /* @__PURE__ */ B("button", {
+							children: sn.map((t) => /* @__PURE__ */ B("button", {
 								type: "button",
 								onClick: () => {
 									e.chain().focus().setFontSize(t).run(), g(null);
 								},
-								className: `block w-full rounded-lg px-2.5 py-1 text-left font-mono text-xs tabular-nums transition-colors ${O === t ? "bg-blue-50 font-semibold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
+								className: `block w-full rounded-lg px-2.5 py-1 text-left font-mono text-xs tabular-nums transition-colors ${re === t ? "bg-blue-50 font-semibold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
 								children: t
 							}, t, !1, {
 								fileName: J,
@@ -2679,7 +2762,7 @@ var Qt = mt.create({
 						columnNumber: 13
 					}, void 0), h === "lineHeight" && /* @__PURE__ */ B("div", {
 						className: "absolute top-9 left-0 z-40 w-40 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-xl dark:border-[#232B3D] dark:bg-[#171E2E]",
-						children: [rn.map((t) => /* @__PURE__ */ B("button", {
+						children: [cn.map((t) => /* @__PURE__ */ B("button", {
 							type: "button",
 							onClick: () => {
 								e.chain().focus().setLineHeight(t.value).run(), g(null);
@@ -2717,7 +2800,7 @@ var Qt = mt.create({
 				lineNumber: 396,
 				columnNumber: 9
 			}, void 0),
-			r.typography && /* @__PURE__ */ B(ln, {}, void 0, !1, {
+			r.typography && /* @__PURE__ */ B(pn, {}, void 0, !1, {
 				fileName: J,
 				lineNumber: 534,
 				columnNumber: 28
@@ -2727,7 +2810,7 @@ var Qt = mt.create({
 					title: "Bold (Ctrl/Cmd+B)",
 					active: e.isActive("bold"),
 					onClick: () => e.chain().focus().toggleBold().run(),
-					children: /* @__PURE__ */ B(le, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(ue, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 544,
 						columnNumber: 13
@@ -2741,7 +2824,7 @@ var Qt = mt.create({
 					title: "Italic (Ctrl/Cmd+I)",
 					active: e.isActive("italic"),
 					onClick: () => e.chain().focus().toggleItalic().run(),
-					children: /* @__PURE__ */ B(R, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(Ne, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 551,
 						columnNumber: 13
@@ -2755,7 +2838,7 @@ var Qt = mt.create({
 					title: "Underline (Ctrl/Cmd+U)",
 					active: e.isActive("underline"),
 					onClick: () => e.chain().focus().toggleUnderline().run(),
-					children: /* @__PURE__ */ B(ct, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(dt, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 558,
 						columnNumber: 13
@@ -2769,7 +2852,7 @@ var Qt = mt.create({
 					title: "Strikethrough",
 					active: e.isActive("strike"),
 					onClick: () => e.chain().focus().toggleStrike().run(),
-					children: /* @__PURE__ */ B(rt, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(ot, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 565,
 						columnNumber: 13
@@ -2784,7 +2867,7 @@ var Qt = mt.create({
 						title: "Inline Code (Ctrl/Cmd+E)",
 						active: e.isActive("code"),
 						onClick: () => e.chain().focus().toggleCode().run(),
-						children: /* @__PURE__ */ B(ge, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(I, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 574,
 							columnNumber: 17
@@ -2798,7 +2881,7 @@ var Qt = mt.create({
 						title: "Subscript",
 						active: e.isActive("subscript"),
 						onClick: () => e.chain().focus().toggleSubscript().run(),
-						children: /* @__PURE__ */ B(it, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(st, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 581,
 							columnNumber: 17
@@ -2812,7 +2895,7 @@ var Qt = mt.create({
 						title: "Superscript",
 						active: e.isActive("superscript"),
 						onClick: () => e.chain().focus().toggleSuperscript().run(),
-						children: /* @__PURE__ */ B(at, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(ct, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 588,
 							columnNumber: 17
@@ -2825,7 +2908,7 @@ var Qt = mt.create({
 					/* @__PURE__ */ B(Y, {
 						title: "Clear formatting",
 						onClick: () => e.chain().focus().clearNodes().unsetAllMarks().run(),
-						children: /* @__PURE__ */ B(Ke, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(Ye, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 594,
 							columnNumber: 17
@@ -2840,7 +2923,7 @@ var Qt = mt.create({
 					lineNumber: 568,
 					columnNumber: 13
 				}, void 0),
-				/* @__PURE__ */ B(ln, {}, void 0, !1, {
+				/* @__PURE__ */ B(pn, {}, void 0, !1, {
 					fileName: J,
 					lineNumber: 598,
 					columnNumber: 11
@@ -2859,13 +2942,13 @@ var Qt = mt.create({
 						onClick: () => D("textColor"),
 						children: /* @__PURE__ */ B("div", {
 							className: "flex flex-col items-center",
-							children: [/* @__PURE__ */ B(Ve, { className: "h-3.5 w-3.5" }, void 0, !1, {
+							children: [/* @__PURE__ */ B(We, { className: "h-3.5 w-3.5" }, void 0, !1, {
 								fileName: J,
 								lineNumber: 612,
 								columnNumber: 17
 							}, void 0), /* @__PURE__ */ B("span", {
 								className: "mt-0.5 h-0.5 w-4 rounded-full",
-								style: { backgroundColor: re || "#2563EB" }
+								style: { backgroundColor: ie || "#2563EB" }
 							}, void 0, !1, {
 								fileName: J,
 								lineNumber: 613,
@@ -2893,7 +2976,7 @@ var Qt = mt.create({
 							}, void 0),
 							/* @__PURE__ */ B("div", {
 								className: "grid grid-cols-6 gap-1.5",
-								children: an.map((t) => /* @__PURE__ */ B("button", {
+								children: ln.map((t) => /* @__PURE__ */ B("button", {
 									type: "button",
 									onClick: () => {
 										e.chain().focus().setColor(t).run(), g(null);
@@ -2958,7 +3041,7 @@ var Qt = mt.create({
 						title: "Highlight color",
 						active: e.isActive("highlight") || h === "highlight",
 						onClick: () => D("highlight"),
-						children: /* @__PURE__ */ B(Ee, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(De, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 670,
 							columnNumber: 15
@@ -2980,7 +3063,7 @@ var Qt = mt.create({
 							}, void 0),
 							/* @__PURE__ */ B("div", {
 								className: "grid grid-cols-4 gap-1.5",
-								children: on.map((t) => /* @__PURE__ */ B("button", {
+								children: un.map((t) => /* @__PURE__ */ B("button", {
 									type: "button",
 									onClick: () => {
 										e.chain().focus().setHighlight({ color: t }).run(), g(null);
@@ -3020,7 +3103,7 @@ var Qt = mt.create({
 					lineNumber: 664,
 					columnNumber: 11
 				}, void 0),
-				/* @__PURE__ */ B(ln, {}, void 0, !1, {
+				/* @__PURE__ */ B(pn, {}, void 0, !1, {
 					fileName: J,
 					lineNumber: 704,
 					columnNumber: 11
@@ -3073,7 +3156,7 @@ var Qt = mt.create({
 					lineNumber: 725,
 					columnNumber: 11
 				}, void 0),
-				!N && /* @__PURE__ */ B(z, { children: [
+				!le && /* @__PURE__ */ B(z, { children: [
 					/* @__PURE__ */ B(Y, {
 						title: "Justify",
 						active: e.isActive({ textAlign: "justify" }),
@@ -3091,7 +3174,7 @@ var Qt = mt.create({
 					/* @__PURE__ */ B(Y, {
 						title: "Decrease indent",
 						onClick: () => e.chain().focus().outdent().run(),
-						children: /* @__PURE__ */ B(ke, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(R, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 745,
 							columnNumber: 17
@@ -3104,7 +3187,7 @@ var Qt = mt.create({
 					/* @__PURE__ */ B(Y, {
 						title: "Increase indent",
 						onClick: () => e.chain().focus().indent().run(),
-						children: /* @__PURE__ */ B(Ae, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(je, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 751,
 							columnNumber: 17
@@ -3119,7 +3202,7 @@ var Qt = mt.create({
 					lineNumber: 733,
 					columnNumber: 13
 				}, void 0),
-				/* @__PURE__ */ B(ln, {}, void 0, !1, {
+				/* @__PURE__ */ B(pn, {}, void 0, !1, {
 					fileName: J,
 					lineNumber: 755,
 					columnNumber: 11
@@ -3134,7 +3217,7 @@ var Qt = mt.create({
 					title: "Bullet list",
 					active: e.isActive("bulletList"),
 					onClick: () => e.chain().focus().toggleBulletList().run(),
-					children: /* @__PURE__ */ B(Ne, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(Ie, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 767,
 						columnNumber: 13
@@ -3148,7 +3231,7 @@ var Qt = mt.create({
 					title: "Numbered list",
 					active: e.isActive("orderedList"),
 					onClick: () => e.chain().focus().toggleOrderedList().run(),
-					children: /* @__PURE__ */ B(Pe, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(Le, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 774,
 						columnNumber: 13
@@ -3162,7 +3245,7 @@ var Qt = mt.create({
 					title: "Task checklist",
 					active: e.isActive("taskList"),
 					onClick: () => e.chain().focus().toggleTaskList().run(),
-					children: /* @__PURE__ */ B(de, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(N, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 781,
 						columnNumber: 13
@@ -3172,7 +3255,7 @@ var Qt = mt.create({
 					lineNumber: 776,
 					columnNumber: 11
 				}, void 0),
-				/* @__PURE__ */ B(ln, {}, void 0, !1, {
+				/* @__PURE__ */ B(pn, {}, void 0, !1, {
 					fileName: J,
 					lineNumber: 783,
 					columnNumber: 11
@@ -3190,7 +3273,7 @@ var Qt = mt.create({
 					onClick: () => {
 						b(e.getAttributes("link").href || ""), D("link");
 					},
-					children: /* @__PURE__ */ B(Me, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(Fe, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 798,
 						columnNumber: 13
@@ -3216,7 +3299,7 @@ var Qt = mt.create({
 							value: y,
 							onChange: (e) => b(e.target.value),
 							onKeyDown: (e) => {
-								e.key === "Enter" && (e.preventDefault(), k());
+								e.key === "Enter" && (e.preventDefault(), O());
 							},
 							placeholder: "https://example.com",
 							className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
@@ -3250,7 +3333,7 @@ var Qt = mt.create({
 									e.chain().focus().unsetLink().run(), g(null);
 								},
 								className: "flex items-center gap-1 text-xs text-red-600 hover:underline dark:text-red-400",
-								children: [/* @__PURE__ */ B(ut, { className: "h-3.5 w-3.5" }, void 0, !1, {
+								children: [/* @__PURE__ */ B(pt, { className: "h-3.5 w-3.5" }, void 0, !1, {
 									fileName: J,
 									lineNumber: 838,
 									columnNumber: 21
@@ -3265,7 +3348,7 @@ var Qt = mt.create({
 								columnNumber: 19
 							}, void 0), /* @__PURE__ */ B("button", {
 								type: "button",
-								onClick: k,
+								onClick: O,
 								className: "rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700",
 								children: "Apply"
 							}, void 0, !1, {
@@ -3292,7 +3375,7 @@ var Qt = mt.create({
 			r.images && /* @__PURE__ */ B(Y, {
 				title: "Insert dynamic image (upload, URL, gallery)",
 				onClick: f,
-				children: /* @__PURE__ */ B(De, { className: "h-4 w-4" }, void 0, !1, {
+				children: /* @__PURE__ */ B(ke, { className: "h-4 w-4" }, void 0, !1, {
 					fileName: J,
 					lineNumber: 858,
 					columnNumber: 11
@@ -3308,7 +3391,7 @@ var Qt = mt.create({
 					title: "Insert table",
 					active: e.isActive("table") || h === "table",
 					onClick: () => D("table"),
-					children: /* @__PURE__ */ B(ot, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(lt, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 869,
 						columnNumber: 13
@@ -3388,7 +3471,7 @@ var Qt = mt.create({
 				title: "Blockquote",
 				active: e.isActive("blockquote"),
 				onClick: () => e.chain().focus().toggleBlockquote().run(),
-				children: /* @__PURE__ */ B(Ue, { className: "h-4 w-4" }, void 0, !1, {
+				children: /* @__PURE__ */ B(Ke, { className: "h-4 w-4" }, void 0, !1, {
 					fileName: J,
 					lineNumber: 918,
 					columnNumber: 11
@@ -3402,7 +3485,7 @@ var Qt = mt.create({
 				title: "Code block",
 				active: e.isActive("codeBlock"),
 				onClick: () => e.chain().focus().toggleCodeBlock().run(),
-				children: /* @__PURE__ */ B(_e, { className: "h-4 w-4" }, void 0, !1, {
+				children: /* @__PURE__ */ B(ge, { className: "h-4 w-4" }, void 0, !1, {
 					fileName: J,
 					lineNumber: 928,
 					columnNumber: 11
@@ -3418,7 +3501,7 @@ var Qt = mt.create({
 					title: "Embed YouTube or Vimeo video",
 					active: h === "video",
 					onClick: () => D("video"),
-					children: /* @__PURE__ */ B(ft, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(ht, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 939,
 						columnNumber: 13
@@ -3444,7 +3527,7 @@ var Qt = mt.create({
 							value: C,
 							onChange: (e) => w(e.target.value),
 							onKeyDown: (e) => {
-								e.key === "Enter" && (e.preventDefault(), ae());
+								e.key === "Enter" && (e.preventDefault(), k());
 							},
 							placeholder: "https://www.youtube.com/watch?v=...",
 							className: "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-[#2563EB] dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-100"
@@ -3457,7 +3540,7 @@ var Qt = mt.create({
 							className: "mt-2.5 flex justify-end",
 							children: /* @__PURE__ */ B("button", {
 								type: "button",
-								onClick: ae,
+								onClick: k,
 								className: "rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700",
 								children: "Embed Video"
 							}, void 0, !1, {
@@ -3484,7 +3567,7 @@ var Qt = mt.create({
 			r.blocks && t === "full" && /* @__PURE__ */ B(z, { children: [/* @__PURE__ */ B(Y, {
 				title: "Horizontal divider",
 				onClick: () => e.chain().focus().setHorizontalRule().run(),
-				children: /* @__PURE__ */ B(Re, { className: "h-4 w-4" }, void 0, !1, {
+				children: /* @__PURE__ */ B(Ve, { className: "h-4 w-4" }, void 0, !1, {
 					fileName: J,
 					lineNumber: 980,
 					columnNumber: 13
@@ -3496,7 +3579,7 @@ var Qt = mt.create({
 			}, void 0), /* @__PURE__ */ B(Y, {
 				title: "Print page break",
 				onClick: () => e.chain().focus().insertPageBreak().run(),
-				children: /* @__PURE__ */ B(Qe, { className: "h-4 w-4" }, void 0, !1, {
+				children: /* @__PURE__ */ B(tt, { className: "h-4 w-4" }, void 0, !1, {
 					fileName: J,
 					lineNumber: 986,
 					columnNumber: 13
@@ -3511,7 +3594,7 @@ var Qt = mt.create({
 				columnNumber: 9
 			}, void 0),
 			r.symbolsAndEmoji && t === "full" && /* @__PURE__ */ B(z, { children: [
-				/* @__PURE__ */ B(ln, {}, void 0, !1, {
+				/* @__PURE__ */ B(pn, {}, void 0, !1, {
 					fileName: J,
 					lineNumber: 994,
 					columnNumber: 11
@@ -3522,7 +3605,7 @@ var Qt = mt.create({
 						title: "Insert special character",
 						active: h === "symbols",
 						onClick: () => D("symbols"),
-						children: /* @__PURE__ */ B(ze, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(He, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 1001,
 							columnNumber: 15
@@ -3542,7 +3625,7 @@ var Qt = mt.create({
 							columnNumber: 17
 						}, void 0), /* @__PURE__ */ B("div", {
 							className: "grid grid-cols-8 gap-1",
-							children: sn.map((t) => /* @__PURE__ */ B("button", {
+							children: dn.map((t) => /* @__PURE__ */ B("button", {
 								type: "button",
 								onClick: () => {
 									e.chain().focus().insertContent(t).run(), g(null);
@@ -3575,7 +3658,7 @@ var Qt = mt.create({
 						title: "Insert emoji",
 						active: h === "emoji",
 						onClick: () => D("emoji"),
-						children: /* @__PURE__ */ B($e, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(nt, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: J,
 							lineNumber: 1033,
 							columnNumber: 15
@@ -3595,7 +3678,7 @@ var Qt = mt.create({
 							columnNumber: 17
 						}, void 0), /* @__PURE__ */ B("div", {
 							className: "grid grid-cols-8 gap-1",
-							children: cn.map((t) => /* @__PURE__ */ B("button", {
+							children: fn.map((t) => /* @__PURE__ */ B("button", {
 								type: "button",
 								onClick: () => {
 									e.chain().focus().insertContent(t).run(), g(null);
@@ -3629,7 +3712,7 @@ var Qt = mt.create({
 						month: "long",
 						day: "numeric"
 					})).run(),
-					children: /* @__PURE__ */ B(ue, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(de, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 1075,
 						columnNumber: 13
@@ -3650,7 +3733,7 @@ var Qt = mt.create({
 					title: "Find & Replace (Ctrl/Cmd+F)",
 					active: s,
 					onClick: d,
-					children: /* @__PURE__ */ B(Ze, { className: "h-4 w-4" }, void 0, !1, {
+					children: /* @__PURE__ */ B(et, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 1089,
 						columnNumber: 15
@@ -3663,11 +3746,11 @@ var Qt = mt.create({
 					title: i ? "Exit fullscreen (Esc)" : "Fullscreen focus mode",
 					active: i,
 					onClick: u,
-					children: i ? /* @__PURE__ */ B(Le, { className: "h-4 w-4" }, void 0, !1, {
+					children: i ? /* @__PURE__ */ B(Be, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 1099,
 						columnNumber: 17
-					}, void 0) : /* @__PURE__ */ B(Fe, { className: "h-4 w-4" }, void 0, !1, {
+					}, void 0) : /* @__PURE__ */ B(Re, { className: "h-4 w-4" }, void 0, !1, {
 						fileName: J,
 						lineNumber: 1101,
 						columnNumber: 17
@@ -3688,7 +3771,7 @@ var Qt = mt.create({
 		lineNumber: 260,
 		columnNumber: 5
 	}, void 0);
-}, X = "/app/applet/src/components/editor/components/FindReplaceBar.tsx", dn = ({ editor: e, onClose: t }) => {
+}, X = "/app/applet/src/components/editor/components/FindReplaceBar.tsx", hn = ({ editor: e, onClose: t }) => {
 	let r = a(null), [i, s] = o(""), [c, l] = o(""), [u, d] = o(!1), [, f] = o(0);
 	n(() => {
 		r.current?.focus();
@@ -3713,7 +3796,7 @@ var Qt = mt.create({
 				/* @__PURE__ */ B("div", {
 					className: "flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1 dark:border-[#232B3D] dark:bg-[#121723]",
 					children: [
-						/* @__PURE__ */ B(Ze, { className: "h-3.5 w-3.5 text-slate-400" }, void 0, !1, {
+						/* @__PURE__ */ B(et, { className: "h-3.5 w-3.5 text-slate-400" }, void 0, !1, {
 							fileName: X,
 							lineNumber: 69,
 							columnNumber: 11
@@ -3759,7 +3842,7 @@ var Qt = mt.create({
 					},
 					title: "Match case",
 					className: `flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-colors ${u ? "border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400" : "border-[#E4E7EC] bg-white text-slate-600 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-300"}`,
-					children: /* @__PURE__ */ B(M, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: /* @__PURE__ */ B(fe, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: X,
 						lineNumber: 104,
 						columnNumber: 11
@@ -3792,7 +3875,7 @@ var Qt = mt.create({
 						onClick: () => e.commands.nextSearchResult(),
 						title: "Next match (Enter)",
 						className: "flex h-7 w-7 items-center justify-center border-l border-[#E4E7EC] text-slate-600 hover:text-slate-900 disabled:opacity-40 dark:border-[#232B3D] dark:text-slate-300 dark:hover:text-white",
-						children: /* @__PURE__ */ B(fe, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						children: /* @__PURE__ */ B(P, { className: "h-3.5 w-3.5" }, void 0, !1, {
 							fileName: X,
 							lineNumber: 124,
 							columnNumber: 13
@@ -3810,7 +3893,7 @@ var Qt = mt.create({
 				e.isEditable && /* @__PURE__ */ B(z, { children: [
 					/* @__PURE__ */ B("div", {
 						className: "flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-1 dark:border-[#232B3D] dark:bg-[#121723]",
-						children: [/* @__PURE__ */ B(qe, { className: "h-3.5 w-3.5 text-slate-400" }, void 0, !1, {
+						children: [/* @__PURE__ */ B(Xe, { className: "h-3.5 w-3.5 text-slate-400" }, void 0, !1, {
 							fileName: X,
 							lineNumber: 132,
 							columnNumber: 15
@@ -3867,7 +3950,7 @@ var Qt = mt.create({
 			onClick: t,
 			"aria-label": "Close find and replace",
 			className: "flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white",
-			children: /* @__PURE__ */ B(pt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+			children: /* @__PURE__ */ B(gt, { className: "h-3.5 w-3.5" }, void 0, !1, {
 				fileName: X,
 				lineNumber: 168,
 				columnNumber: 9
@@ -3882,7 +3965,7 @@ var Qt = mt.create({
 		lineNumber: 57,
 		columnNumber: 5
 	}, void 0);
-}, Z = "/app/applet/src/components/editor/components/FloatingMenus.tsx", fn = ({ editor: e, containerRef: t }) => {
+}, Z = "/app/applet/src/components/editor/components/FloatingMenus.tsx", gn = ({ editor: e, containerRef: t }) => {
 	let [r, i] = o(null), [a, s] = o(!1), [c, l] = o(""), [u, d] = o(null);
 	if (n(() => {
 		let n = () => {
@@ -3968,7 +4051,7 @@ var Qt = mt.create({
 					onClick: f,
 					className: "flex h-7 w-7 items-center justify-center rounded-md bg-[#2563EB] text-white hover:bg-blue-700",
 					title: "Apply link",
-					children: /* @__PURE__ */ B(N, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: /* @__PURE__ */ B(pe, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: Z,
 						lineNumber: 161,
 						columnNumber: 13
@@ -3982,7 +4065,7 @@ var Qt = mt.create({
 					type: "button",
 					onClick: () => s(!1),
 					className: "flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800",
-					children: /* @__PURE__ */ B(pt, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: /* @__PURE__ */ B(gt, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: Z,
 						lineNumber: 168,
 						columnNumber: 13
@@ -4001,37 +4084,37 @@ var Qt = mt.create({
 			[
 				{
 					label: "Bold",
-					icon: le,
+					icon: ue,
 					active: e.isActive("bold"),
 					action: () => e.chain().focus().toggleBold().run()
 				},
 				{
 					label: "Italic",
-					icon: R,
+					icon: Ne,
 					active: e.isActive("italic"),
 					action: () => e.chain().focus().toggleItalic().run()
 				},
 				{
 					label: "Underline",
-					icon: ct,
+					icon: dt,
 					active: e.isActive("underline"),
 					action: () => e.chain().focus().toggleUnderline().run()
 				},
 				{
 					label: "Strikethrough",
-					icon: rt,
+					icon: ot,
 					active: e.isActive("strike"),
 					action: () => e.chain().focus().toggleStrike().run()
 				},
 				{
 					label: "Inline code",
-					icon: ge,
+					icon: I,
 					active: e.isActive("code"),
 					action: () => e.chain().focus().toggleCode().run()
 				},
 				{
 					label: "Highlight",
-					icon: Ee,
+					icon: De,
 					active: e.isActive("highlight"),
 					action: () => e.chain().focus().toggleHighlight({ color: "#FEF08A" }).run()
 				}
@@ -4066,7 +4149,7 @@ var Qt = mt.create({
 					l(t), d(null), s(!0);
 				},
 				className: `flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${e.isActive("link") ? "bg-[#2563EB] text-white" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`,
-				children: /* @__PURE__ */ B(Me, { className: "h-3.5 w-3.5" }, void 0, !1, {
+				children: /* @__PURE__ */ B(Fe, { className: "h-3.5 w-3.5" }, void 0, !1, {
 					fileName: Z,
 					lineNumber: 247,
 					columnNumber: 13
@@ -4097,7 +4180,7 @@ var Qt = mt.create({
 		lineNumber: 124,
 		columnNumber: 5
 	}, void 0);
-}, pn = [
+}, _n = [
 	{
 		label: "Clear",
 		value: ""
@@ -4122,7 +4205,7 @@ var Qt = mt.create({
 		label: "Rose",
 		value: "rgba(225, 29, 72, 0.12)"
 	}
-], mn = ({ editor: e }) => {
+], vn = ({ editor: e }) => {
 	let [t, n] = o(!1);
 	return !e.isEditable || !e.isActive("table") ? null : /* @__PURE__ */ B("div", {
 		className: "no-print flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EC] bg-blue-50/70 px-4 py-1.5 dark:border-[#232B3D] dark:bg-blue-950/30",
@@ -4141,7 +4224,7 @@ var Qt = mt.create({
 					type: "button",
 					onClick: () => e.chain().focus().addRowBefore().run(),
 					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
-					children: [/* @__PURE__ */ B(Xe, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: [/* @__PURE__ */ B($e, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: Z,
 						lineNumber: 298,
 						columnNumber: 11
@@ -4180,7 +4263,7 @@ var Qt = mt.create({
 					type: "button",
 					onClick: () => e.chain().focus().addColumnBefore().run(),
 					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
-					children: [/* @__PURE__ */ B(P, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: [/* @__PURE__ */ B(_e, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: Z,
 						lineNumber: 322,
 						columnNumber: 11
@@ -4221,7 +4304,7 @@ var Qt = mt.create({
 					disabled: !e.can().mergeCells(),
 					title: "Merge selected cells",
 					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
-					children: [/* @__PURE__ */ B(Ie, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: [/* @__PURE__ */ B(ze, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: Z,
 						lineNumber: 348,
 						columnNumber: 11
@@ -4237,7 +4320,7 @@ var Qt = mt.create({
 					disabled: !e.can().splitCell(),
 					title: "Split merged cell",
 					className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
-					children: [/* @__PURE__ */ B(et, { className: "h-3.5 w-3.5" }, void 0, !1, {
+					children: [/* @__PURE__ */ B(rt, { className: "h-3.5 w-3.5" }, void 0, !1, {
 						fileName: Z,
 						lineNumber: 357,
 						columnNumber: 11
@@ -4263,7 +4346,7 @@ var Qt = mt.create({
 						type: "button",
 						onClick: () => n((e) => !e),
 						className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap",
-						children: [/* @__PURE__ */ B(Be, { className: "h-3.5 w-3.5" }, void 0, !1, {
+						children: [/* @__PURE__ */ B(Ue, { className: "h-3.5 w-3.5" }, void 0, !1, {
 							fileName: Z,
 							lineNumber: 374,
 							columnNumber: 13
@@ -4274,7 +4357,7 @@ var Qt = mt.create({
 						columnNumber: 11
 					}, void 0), t && /* @__PURE__ */ B("div", {
 						className: "absolute top-8 left-0 z-30 flex items-center gap-1 rounded-xl border border-[#E4E7EC] bg-white p-1.5 shadow-lg dark:border-[#232B3D] dark:bg-[#171E2E]",
-						children: pn.map((t) => /* @__PURE__ */ B("button", {
+						children: _n.map((t) => /* @__PURE__ */ B("button", {
 							type: "button",
 							title: t.label,
 							onClick: () => {
@@ -4306,7 +4389,7 @@ var Qt = mt.create({
 			type: "button",
 			onClick: () => e.chain().focus().deleteTable().run(),
 			className: "flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15 whitespace-nowrap",
-			children: [/* @__PURE__ */ B(st, { className: "h-3.5 w-3.5" }, void 0, !1, {
+			children: [/* @__PURE__ */ B(ut, { className: "h-3.5 w-3.5" }, void 0, !1, {
 				fileName: Z,
 				lineNumber: 405,
 				columnNumber: 9
@@ -4321,13 +4404,13 @@ var Qt = mt.create({
 		lineNumber: 287,
 		columnNumber: 5
 	}, void 0);
-}, hn = [
+}, yn = [
 	{
 		id: "h1",
 		label: "Heading 1",
 		description: "Primary document title",
 		keywords: "title heading h1",
-		icon: Ce,
+		icon: we,
 		action: (e) => e.chain().focus().setHeading({ level: 1 }).run()
 	},
 	{
@@ -4335,7 +4418,7 @@ var Qt = mt.create({
 		label: "Heading 2",
 		description: "Major section heading",
 		keywords: "section heading h2",
-		icon: we,
+		icon: Te,
 		action: (e) => e.chain().focus().setHeading({ level: 2 }).run()
 	},
 	{
@@ -4343,7 +4426,7 @@ var Qt = mt.create({
 		label: "Heading 3",
 		description: "Subsection heading",
 		keywords: "sub heading h3",
-		icon: Te,
+		icon: Ee,
 		action: (e) => e.chain().focus().setHeading({ level: 3 }).run()
 	},
 	{
@@ -4351,7 +4434,7 @@ var Qt = mt.create({
 		label: "Dynamic Image",
 		description: "Upload, URL, or sample gallery with crop & resize",
 		keywords: "image photo picture media figure",
-		icon: De,
+		icon: ke,
 		action: (e, t) => t()
 	},
 	{
@@ -4359,7 +4442,7 @@ var Qt = mt.create({
 		label: "Table (3 × 3)",
 		description: "Structured data table with header row",
 		keywords: "table grid spreadsheet",
-		icon: ot,
+		icon: lt,
 		action: (e) => e.chain().focus().insertTable({
 			rows: 3,
 			cols: 3,
@@ -4371,7 +4454,7 @@ var Qt = mt.create({
 		label: "Bullet List",
 		description: "Unordered list of items",
 		keywords: "list bullet ul",
-		icon: Ne,
+		icon: Ie,
 		action: (e) => e.chain().focus().toggleBulletList().run()
 	},
 	{
@@ -4379,7 +4462,7 @@ var Qt = mt.create({
 		label: "Numbered List",
 		description: "Sequential numbered list",
 		keywords: "list ordered number ol",
-		icon: Pe,
+		icon: Le,
 		action: (e) => e.chain().focus().toggleOrderedList().run()
 	},
 	{
@@ -4387,7 +4470,7 @@ var Qt = mt.create({
 		label: "Task Checklist",
 		description: "Interactive to-do checkboxes",
 		keywords: "task todo checklist checkbox",
-		icon: de,
+		icon: N,
 		action: (e) => e.chain().focus().toggleTaskList().run()
 	},
 	{
@@ -4395,7 +4478,7 @@ var Qt = mt.create({
 		label: "Code Block",
 		description: "Syntax-highlighted fenced code block",
 		keywords: "code snippet pre syntax",
-		icon: _e,
+		icon: ge,
 		action: (e) => e.chain().focus().toggleCodeBlock().run()
 	},
 	{
@@ -4403,7 +4486,7 @@ var Qt = mt.create({
 		label: "Blockquote",
 		description: "Editorial pull quote",
 		keywords: "quote citation blockquote",
-		icon: Ue,
+		icon: Ke,
 		action: (e) => e.chain().focus().toggleBlockquote().run()
 	},
 	{
@@ -4411,7 +4494,7 @@ var Qt = mt.create({
 		label: "Info Callout",
 		description: "Highlighted informational note",
 		keywords: "callout info notice box",
-		icon: L,
+		icon: Me,
 		action: (e) => e.chain().focus().setCallout("info").run()
 	},
 	{
@@ -4419,7 +4502,7 @@ var Qt = mt.create({
 		label: "Tip Callout",
 		description: "Helpful best-practice tip",
 		keywords: "callout tip advice",
-		icon: je,
+		icon: Pe,
 		action: (e) => e.chain().focus().setCallout("tip").run()
 	},
 	{
@@ -4435,7 +4518,7 @@ var Qt = mt.create({
 		label: "Collapsible Toggle",
 		description: "Expandable details block",
 		keywords: "toggle details accordion collapse",
-		icon: me,
+		icon: F,
 		action: (e) => e.chain().focus().insertToggleBlock().run()
 	},
 	{
@@ -4443,7 +4526,7 @@ var Qt = mt.create({
 		label: "Divider",
 		description: "Horizontal hairline rule",
 		keywords: "hr divider line separator",
-		icon: Re,
+		icon: Ve,
 		action: (e) => e.chain().focus().setHorizontalRule().run()
 	},
 	{
@@ -4451,7 +4534,7 @@ var Qt = mt.create({
 		label: "Page Break",
 		description: "Force a new page when printing to PDF",
 		keywords: "page break print pdf",
-		icon: Qe,
+		icon: tt,
 		action: (e) => e.chain().focus().insertPageBreak().run()
 	},
 	{
@@ -4459,20 +4542,20 @@ var Qt = mt.create({
 		label: "Today’s Date",
 		description: "Insert formatted current date",
 		keywords: "date today timestamp time",
-		icon: ue,
+		icon: de,
 		action: (e) => e.chain().focus().insertContent((/* @__PURE__ */ new Date()).toLocaleDateString("en-US", {
 			year: "numeric",
 			month: "long",
 			day: "numeric"
 		})).run()
 	}
-], gn = ({ editor: e, containerRef: t, enabled: r, onOpenImageModal: s }) => {
+], bn = ({ editor: e, containerRef: t, enabled: r, onOpenImageModal: s }) => {
 	let [c, l] = o(null), [u, d] = o(0), f = a(c);
 	f.current = c;
 	let p = i(() => {
 		if (!c) return [];
 		let e = c.query.toLowerCase();
-		return e ? hn.filter((t) => t.label.toLowerCase().includes(e) || t.keywords.toLowerCase().includes(e)) : hn;
+		return e ? yn.filter((t) => t.label.toLowerCase().includes(e) || t.keywords.toLowerCase().includes(e)) : yn;
 	}, [c]), m = a(p);
 	m.current = p;
 	let h = a(u);
@@ -4599,7 +4682,7 @@ var Qt = mt.create({
 		lineNumber: 704,
 		columnNumber: 5
 	}, void 0);
-}, Q = "/app/applet/src/components/editor/components/ImageInsertModal.tsx", _n = ({ sampleGallery: e = [], onClose: t, onUploadFile: n, onInsert: r }) => {
+}, Q = "/app/applet/src/components/editor/components/ImageInsertModal.tsx", xn = ({ sampleGallery: e = [], onClose: t, onUploadFile: n, onInsert: r }) => {
 	let [i, s] = o("upload"), [c, l] = o(""), [u, d] = o(""), [f, p] = o(""), [m, h] = o(null), [g, _] = o(!1), [v, y] = o(!1), b = a(null), x = async (e) => {
 		let i = e?.[0];
 		if (i) {
@@ -4663,7 +4746,7 @@ var Qt = mt.create({
 						onClick: t,
 						className: "flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800",
 						"aria-label": "Close modal",
-						children: /* @__PURE__ */ B(pt, { className: "h-4 w-4" }, void 0, !1, {
+						children: /* @__PURE__ */ B(gt, { className: "h-4 w-4" }, void 0, !1, {
 							fileName: Q,
 							lineNumber: 110,
 							columnNumber: 13
@@ -4684,17 +4767,17 @@ var Qt = mt.create({
 						{
 							id: "upload",
 							label: "Upload File",
-							icon: dt
+							icon: mt
 						},
 						{
 							id: "url",
 							label: "Image URL",
-							icon: Me
+							icon: Fe
 						},
 						...e.length > 0 ? [{
 							id: "gallery",
 							label: "Sample Gallery",
-							icon: Oe
+							icon: Ae
 						}] : []
 					].map((e) => {
 						let t = e.icon, n = i === e.id;
@@ -4752,7 +4835,7 @@ var Qt = mt.create({
 									},
 									className: `flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors ${g ? "border-[#2563EB] bg-blue-50/60 dark:bg-blue-500/10" : "border-[#CBD2DF] bg-[#F7F8FA] hover:border-[#2563EB] dark:border-[#33415C] dark:bg-[#171E2E]"}`,
 									children: [
-										/* @__PURE__ */ B(dt, { className: "mb-3 h-7 w-7 text-[#2563EB]" }, void 0, !1, {
+										/* @__PURE__ */ B(mt, { className: "mb-3 h-7 w-7 text-[#2563EB]" }, void 0, !1, {
 											fileName: Q,
 											lineNumber: 183,
 											columnNumber: 17
@@ -4976,7 +5059,7 @@ var Qt = mt.create({
 										type: "button",
 										onClick: S,
 										className: "flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white hover:bg-blue-700",
-										children: [/* @__PURE__ */ B(N, { className: "h-3.5 w-3.5" }, void 0, !1, {
+										children: [/* @__PURE__ */ B(pe, { className: "h-3.5 w-3.5" }, void 0, !1, {
 											fileName: Q,
 											lineNumber: 318,
 											columnNumber: 19
@@ -5077,40 +5160,44 @@ var Qt = mt.create({
 		lineNumber: 89,
 		columnNumber: 5
 	}, void 0);
-	return typeof document < "u" ? yt(C, document.body) : C;
-}, $ = "/app/applet/src/components/editor/ProRichTextEditor.tsx", vn = ae(k);
-async function yn(e) {
+	return typeof document < "u" ? St(C, document.body) : C;
+}, $ = "/app/applet/src/components/editor/ProRichTextEditor.tsx", Sn = k(O);
+async function Cn(e) {
 	return new Promise((t, n) => {
 		let r = new FileReader();
 		r.onload = () => t(String(r.result || "")), r.onerror = () => n(/* @__PURE__ */ Error("Failed to read local image")), r.readAsDataURL(e);
 	});
 }
-var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onChangeMarkdown: C, onStatsChange: w, onOutlineChange: k, onImageUpload: ae, sampleGallery: oe, toolbarMode: se = "full", readOnly: A = !1, placeholder: ce = "Write something extraordinary, or type \"/\" for commands...", maxCharacters: j = 0, enableSlashCommands: le = !0, enableBubbleMenu: ue = !0, enabledTools: M, minHeight: N = "540px", stickyToolbar: de = !1, stickyTopOffset: fe = "0px", onNotify: pe, className: me = "" }, he) {
-	let ge = a(null), _e = a(ae);
-	_e.current = ae;
-	let P = a(pe);
-	P.current = pe;
-	let [ve, ye] = o(!1), [be, xe] = o(!1), [F, Se] = o(!1), [Ce, we] = o(!1), [Te, Ee] = o(0), [I, De] = o({
+var wn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onChangeMarkdown: C, onStatsChange: w, onOutlineChange: O, onImageUpload: k, sampleGallery: oe, toolbarMode: se = "full", readOnly: A = !1, placeholder: ce = "Write something extraordinary, or type \"/\" for commands...", maxCharacters: j = 0, enableSlashCommands: M = !0, enableBubbleMenu: le = !0, enabledTools: ue, minHeight: de = "540px", stickyToolbar: fe = !1, stickyTopOffset: pe = "0px", onNotify: N, className: P = "" }, me) {
+	let F = a(null), he = a(k);
+	he.current = k;
+	let I = a(N);
+	I.current = N;
+	let [ge, _e] = o(!1), [ve, ye] = o(!1), [L, be] = o(!1), [xe, Se] = o(!1), [Ce, we] = o(0), [Te, Ee] = o({
 		words: 0,
 		characters: 0,
 		readingTimeMinutes: 1,
 		images: 0,
 		headings: 0
-	}), Oe = i(() => ({
-		...wt,
-		...M
-	}), [M]), ke = t(async (e) => {
-		Ee((e) => e + 1);
+	}), De = i(() => ({
+		...Ot,
+		...ue
+	}), [ue]), Oe = t(async (e) => {
+		we((e) => e + 1);
 		try {
-			return await (_e.current || yn)(e);
+			return await (he.current || Cn)(e);
 		} finally {
-			Ee((e) => Math.max(0, e - 1));
+			we((e) => Math.max(0, e - 1));
 		}
-	}, []), Ae = i(() => [
+	}, []), ke = i(() => [
 		f.configure({
 			codeBlock: !1,
 			link: !1,
-			underline: !1
+			underline: !1,
+			dropcursor: {
+				color: "#2563EB",
+				width: 3
+			}
 		}),
 		p,
 		y,
@@ -5135,33 +5222,33 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 			HTMLAttributes: { class: "sk-table" }
 		}),
 		T,
-		Xt,
-		Yt,
+		en,
+		$t,
 		E,
 		D.configure({ nested: !0 }),
 		ee,
 		te,
-		re,
+		ie,
 		ne.configure({ placeholder: ({ node: e }) => e.type.name === "heading" ? `Heading ${e.attrs.level}` : ce }),
-		O.configure({ limit: j > 0 ? j : void 0 }),
-		ie.extend({ addNodeView() {
-			return u(en);
-		} }).configure({ lowlight: vn }),
-		Bt.configure({
-			onImageUpload: (e) => ke(e),
-			onNotify: (e, t) => P.current?.(e, t)
+		re.configure({ limit: j > 0 ? j : void 0 }),
+		ae.extend({ addNodeView() {
+			return u(an);
+		} }).configure({ lowlight: Sn }),
+		Wt.configure({
+			onImageUpload: (e) => Oe(e),
+			onNotify: (e, t) => I.current?.(e, t)
 		}),
-		Ut,
-		Gt,
-		Kt,
 		qt,
-		Jt,
-		Qt
+		Yt,
+		Xt,
+		Zt,
+		Qt,
+		nn
 	], [
 		j,
 		ce,
-		ke
-	]), L = t((e) => {
+		Oe
+	]), Ae = t((e) => {
 		let t = e.storage.characterCount?.words?.() ?? 0, n = e.storage.characterCount?.characters?.() ?? 0, r = [], i = 0;
 		e.state.doc.descendants((e, t) => {
 			if (e.type.name === "dynamicImage") i += 1;
@@ -5182,9 +5269,9 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 			images: i,
 			headings: r.length
 		};
-		De(a), w?.(a), k?.(r);
-	}, [w, k]), R = d({
-		extensions: Ae,
+		Ee(a), w?.(a), O?.(r);
+	}, [w, O]), R = d({
+		extensions: ke,
 		content: e,
 		editable: !A,
 		editorProps: {
@@ -5194,68 +5281,68 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 				let n = Array.from(t.clipboardData?.files || []).filter((e) => e.type.startsWith("image/"));
 				return n.length !== 0 && (t.preventDefault(), n.forEach(async (e) => {
 					try {
-						let t = await ke(e);
+						let t = await Oe(e);
 						R?.chain().focus().insertDynamicImage({
 							src: t,
 							alt: e.name.replace(/\.[^.]+$/, "") || "Pasted image",
 							width: "80%",
 							align: "center"
-						}).run(), P.current?.("Pasted image uploaded and inserted", "success");
+						}).run(), I.current?.("Pasted image uploaded and inserted", "success");
 					} catch (e) {
-						P.current?.(e instanceof Error ? e.message : "Failed to upload pasted image", "error");
+						I.current?.(e instanceof Error ? e.message : "Failed to upload pasted image", "error");
 					}
 				}), !0);
 			},
 			handleDrop: (e, t, n, r) => {
 				if (A || r) return !1;
 				let i = Array.from(t.dataTransfer?.files || []).filter((e) => e.type.startsWith("image/"));
-				return i.length !== 0 && (t.preventDefault(), we(!1), i.forEach(async (e) => {
+				return i.length !== 0 && (t.preventDefault(), Se(!1), i.forEach(async (e) => {
 					try {
-						let t = await ke(e);
+						let t = await Oe(e);
 						R?.chain().focus().insertDynamicImage({
 							src: t,
 							alt: e.name.replace(/\.[^.]+$/, "") || "Dropped image",
 							width: "80%",
 							align: "center"
-						}).run(), P.current?.("Dropped image uploaded and inserted", "success");
+						}).run(), I.current?.("Dropped image uploaded and inserted", "success");
 					} catch (e) {
-						P.current?.(e instanceof Error ? e.message : "Failed to upload dropped image", "error");
+						I.current?.(e instanceof Error ? e.message : "Failed to upload dropped image", "error");
 					}
 				}), !0);
 			}
 		},
 		onCreate: ({ editor: e }) => {
-			L(e);
+			Ae(e);
 			let t = e.getHTML();
-			c?.(t), l?.(e.getJSON()), C?.(Nt(t));
+			c?.(t), l?.(e.getJSON()), C?.(Lt(t));
 		},
 		onUpdate: ({ editor: e }) => {
-			L(e);
+			Ae(e);
 			let t = e.getHTML();
-			c?.(t), l?.(e.getJSON()), C?.(Nt(t));
+			c?.(t), l?.(e.getJSON()), C?.(Lt(t));
 		}
 	});
 	if (n(() => {
 		R && R.isEditable === A && R.setEditable(!A);
 	}, [R, A]), n(() => {
 		let e = (e) => {
-			(e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f" && Oe.findAndReplace ? R?.isFocused && (e.preventDefault(), xe(!0)) : e.key === "Escape" && F && Se(!1);
+			(e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f" && De.findAndReplace ? R?.isFocused && (e.preventDefault(), ye(!0)) : e.key === "Escape" && L && be(!1);
 		};
 		return window.addEventListener("keydown", e), () => window.removeEventListener("keydown", e);
 	}, [
 		R,
-		F,
-		Oe.findAndReplace
-	]), r(he, () => ({
+		L,
+		De.findAndReplace
+	]), r(me, () => ({
 		getHTML: () => R?.getHTML() || "",
-		getSanitizedHTML: () => jt(R?.getHTML() || ""),
+		getSanitizedHTML: () => Ft(R?.getHTML() || ""),
 		getJSON: () => R?.getJSON() || {
 			type: "doc",
 			content: []
 		},
-		getMarkdown: () => Nt(R?.getHTML() || ""),
+		getMarkdown: () => Lt(R?.getHTML() || ""),
 		setContent: (e) => {
-			R && (R.commands.setContent(e, { emitUpdate: !0 }), L(R));
+			R && (R.commands.setContent(e, { emitUpdate: !0 }), Ae(R));
 		},
 		clear: () => {
 			R?.chain().focus().clearContent(!0).run();
@@ -5276,92 +5363,92 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 				});
 			} catch {}
 		}
-	}), [R, L]), !R) return /* @__PURE__ */ B("div", { className: "h-[540px] w-full animate-pulse rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]" }, void 0, !1, {
+	}), [R, Ae]), !R) return /* @__PURE__ */ B("div", { className: "h-[540px] w-full animate-pulse rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723]" }, void 0, !1, {
 		fileName: $,
-		lineNumber: 390,
+		lineNumber: 394,
 		columnNumber: 7
 	}, this);
-	let je = j > 0 ? Math.min(100, I.characters / j * 100) : 0;
+	let je = j > 0 ? Math.min(100, Te.characters / j * 100) : 0;
 	return /* @__PURE__ */ B("div", {
-		className: `noman-editor-root flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723] ${F ? "fixed inset-0 z-[9990] rounded-none border-0" : ""} ${me}`,
+		className: `noman-editor-root flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white dark:border-[#232B3D] dark:bg-[#121723] ${L ? "fixed inset-0 z-[9990] rounded-none border-0" : ""} ${P}`,
 		onDragEnter: (e) => {
-			!A && Array.from(e.dataTransfer.types).includes("Files") && we(!0);
+			!A && Array.from(e.dataTransfer.types).includes("Files") && Se(!0);
 		},
 		onDragOver: (e) => {
 			!A && Array.from(e.dataTransfer.types).includes("Files") && e.preventDefault();
 		},
 		onDragLeave: (e) => {
-			e.currentTarget === e.target && we(!1);
+			e.currentTarget === e.target && Se(!1);
 		},
-		onDrop: () => we(!1),
+		onDrop: () => Se(!1),
 		children: [
-			/* @__PURE__ */ B(un, {
+			/* @__PURE__ */ B(mn, {
 				editor: R,
 				mode: se,
-				tools: Oe,
-				isFullscreen: F,
-				showFindReplace: be,
-				stickyToolbar: de,
-				stickyTopOffset: fe,
-				onToggleFullscreen: () => Se((e) => !e),
-				onToggleFindReplace: () => xe((e) => !e),
-				onOpenImageModal: () => ye(!0),
-				onNotify: pe
+				tools: De,
+				isFullscreen: L,
+				showFindReplace: ve,
+				stickyToolbar: fe,
+				stickyTopOffset: pe,
+				onToggleFullscreen: () => be((e) => !e),
+				onToggleFindReplace: () => ye((e) => !e),
+				onOpenImageModal: () => _e(!0),
+				onNotify: N
 			}, void 0, !1, {
 				fileName: $,
-				lineNumber: 419,
+				lineNumber: 423,
 				columnNumber: 7
 			}, this),
-			/* @__PURE__ */ B(mn, { editor: R }, void 0, !1, {
-				fileName: $,
-				lineNumber: 434,
-				columnNumber: 7
-			}, this),
-			be && /* @__PURE__ */ B(dn, {
-				editor: R,
-				onClose: () => xe(!1)
-			}, void 0, !1, {
+			/* @__PURE__ */ B(vn, { editor: R }, void 0, !1, {
 				fileName: $,
 				lineNumber: 438,
+				columnNumber: 7
+			}, this),
+			ve && /* @__PURE__ */ B(hn, {
+				editor: R,
+				onClose: () => ye(!1)
+			}, void 0, !1, {
+				fileName: $,
+				lineNumber: 442,
 				columnNumber: 9
 			}, this),
 			/* @__PURE__ */ B("div", {
-				ref: ge,
-				className: `relative flex-1 overflow-y-auto px-6 py-7 sm:px-10 sm:py-9 ${F ? "mx-auto w-full max-w-4xl" : ""}`,
-				style: { minHeight: F ? void 0 : N },
+				ref: F,
+				className: `relative flex-1 overflow-y-auto px-6 py-7 sm:px-10 sm:py-9 ${L ? "mx-auto w-full max-w-4xl" : ""}`,
+				style: { minHeight: L ? void 0 : de },
 				onClick: (e) => {
 					e.target === e.currentTarget && !A && R.commands.focus("end");
 				},
 				children: [
-					ue && !A && /* @__PURE__ */ B(fn, {
+					le && !A && /* @__PURE__ */ B(gn, {
 						editor: R,
-						containerRef: ge
-					}, void 0, !1, {
-						fileName: $,
-						lineNumber: 459,
-						columnNumber: 11
-					}, this),
-					/* @__PURE__ */ B(gn, {
-						editor: R,
-						containerRef: ge,
-						enabled: le && !A,
-						onOpenImageModal: () => ye(!0)
+						containerRef: F
 					}, void 0, !1, {
 						fileName: $,
 						lineNumber: 463,
+						columnNumber: 11
+					}, this),
+					/* @__PURE__ */ B(bn, {
+						editor: R,
+						containerRef: F,
+						enabled: M && !A,
+						onOpenImageModal: () => _e(!0)
+					}, void 0, !1, {
+						fileName: $,
+						lineNumber: 467,
 						columnNumber: 9
 					}, this),
 					/* @__PURE__ */ B(s, { editor: R }, void 0, !1, {
 						fileName: $,
-						lineNumber: 470,
+						lineNumber: 474,
 						columnNumber: 9
 					}, this),
-					Ce && !A && /* @__PURE__ */ B("div", {
+					xe && !A && /* @__PURE__ */ B("div", {
 						className: "pointer-events-none absolute inset-3 z-40 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#2563EB] bg-blue-50/85 backdrop-blur-[1px] dark:bg-blue-950/75",
 						children: [
-							/* @__PURE__ */ B(dt, { className: "mb-2 h-8 w-8 text-[#2563EB]" }, void 0, !1, {
+							/* @__PURE__ */ B(mt, { className: "mb-2 h-8 w-8 text-[#2563EB]" }, void 0, !1, {
 								fileName: $,
-								lineNumber: 475,
+								lineNumber: 479,
 								columnNumber: 13
 							}, this),
 							/* @__PURE__ */ B("p", {
@@ -5369,7 +5456,7 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 								children: "Drop image anywhere to upload & insert"
 							}, void 0, !1, {
 								fileName: $,
-								lineNumber: 476,
+								lineNumber: 480,
 								columnNumber: 13
 							}, this),
 							/* @__PURE__ */ B("p", {
@@ -5377,19 +5464,19 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 								children: "Supports resize, crop, alignment, and editable captions"
 							}, void 0, !1, {
 								fileName: $,
-								lineNumber: 479,
+								lineNumber: 483,
 								columnNumber: 13
 							}, this)
 						]
 					}, void 0, !0, {
 						fileName: $,
-						lineNumber: 474,
+						lineNumber: 478,
 						columnNumber: 11
 					}, this)
 				]
 			}, void 0, !0, {
 				fileName: $,
-				lineNumber: 445,
+				lineNumber: 449,
 				columnNumber: 7
 			}, this),
 			/* @__PURE__ */ B("div", {
@@ -5397,9 +5484,9 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 				children: [/* @__PURE__ */ B("div", {
 					className: "flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums",
 					children: [
-						/* @__PURE__ */ B("span", { children: [I.words.toLocaleString(), " words"] }, void 0, !0, {
+						/* @__PURE__ */ B("span", { children: [Te.words.toLocaleString(), " words"] }, void 0, !0, {
 							fileName: $,
-							lineNumber: 489,
+							lineNumber: 493,
 							columnNumber: 11
 						}, this),
 						/* @__PURE__ */ B("span", {
@@ -5407,29 +5494,29 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 							children: "·"
 						}, void 0, !1, {
 							fileName: $,
-							lineNumber: 490,
+							lineNumber: 494,
 							columnNumber: 11
 						}, this),
 						/* @__PURE__ */ B("span", { children: [
-							I.characters.toLocaleString(),
+							Te.characters.toLocaleString(),
 							j > 0 ? ` / ${j.toLocaleString()}` : "",
 							" chars"
 						] }, void 0, !0, {
 							fileName: $,
-							lineNumber: 491,
-							columnNumber: 11
-						}, this),
-						/* @__PURE__ */ B("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}, void 0, !1, {
-							fileName: $,
 							lineNumber: 495,
 							columnNumber: 11
 						}, this),
-						/* @__PURE__ */ B("span", { children: [I.readingTimeMinutes, " min read"] }, void 0, !0, {
+						/* @__PURE__ */ B("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}, void 0, !1, {
 							fileName: $,
-							lineNumber: 496,
+							lineNumber: 499,
+							columnNumber: 11
+						}, this),
+						/* @__PURE__ */ B("span", { children: [Te.readingTimeMinutes, " min read"] }, void 0, !0, {
+							fileName: $,
+							lineNumber: 500,
 							columnNumber: 11
 						}, this),
 						/* @__PURE__ */ B("span", {
@@ -5437,47 +5524,47 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 							children: "·"
 						}, void 0, !1, {
 							fileName: $,
-							lineNumber: 497,
+							lineNumber: 501,
 							columnNumber: 11
 						}, this),
 						/* @__PURE__ */ B("span", { children: [
-							I.images,
+							Te.images,
 							" ",
-							I.images === 1 ? "image" : "images"
+							Te.images === 1 ? "image" : "images"
 						] }, void 0, !0, {
 							fileName: $,
-							lineNumber: 498,
+							lineNumber: 502,
 							columnNumber: 11
 						}, this),
-						Te > 0 && /* @__PURE__ */ B(z, { children: [/* @__PURE__ */ B("span", {
+						Ce > 0 && /* @__PURE__ */ B(z, { children: [/* @__PURE__ */ B("span", {
 							"aria-hidden": "true",
 							children: "·"
 						}, void 0, !1, {
 							fileName: $,
-							lineNumber: 503,
+							lineNumber: 507,
 							columnNumber: 15
 						}, this), /* @__PURE__ */ B("span", {
 							className: "font-sans font-medium text-[#2563EB] dark:text-blue-400",
 							children: [
 								"Uploading ",
-								Te,
+								Ce,
 								" ",
-								Te === 1 ? "file" : "files",
+								Ce === 1 ? "file" : "files",
 								"..."
 							]
 						}, void 0, !0, {
 							fileName: $,
-							lineNumber: 504,
+							lineNumber: 508,
 							columnNumber: 15
 						}, this)] }, void 0, !0, {
 							fileName: $,
-							lineNumber: 502,
+							lineNumber: 506,
 							columnNumber: 13
 						}, this)
 					]
 				}, void 0, !0, {
 					fileName: $,
-					lineNumber: 488,
+					lineNumber: 492,
 					columnNumber: 9
 				}, this), /* @__PURE__ */ B("div", {
 					className: "flex items-center gap-3 text-[11px]",
@@ -5490,53 +5577,53 @@ var bn = e(function({ initialContent: e = "", onChange: c, onChangeJSON: l, onCh
 								style: { width: `${je}%` }
 							}, void 0, !1, {
 								fileName: $,
-								lineNumber: 515,
+								lineNumber: 519,
 								columnNumber: 17
 							}, this)
 						}, void 0, !1, {
 							fileName: $,
-							lineNumber: 514,
+							lineNumber: 518,
 							columnNumber: 15
 						}, this)
 					}, void 0, !1, {
 						fileName: $,
-						lineNumber: 513,
+						lineNumber: 517,
 						columnNumber: 13
-					}, this), /* @__PURE__ */ B("span", { children: A ? "Read-only preview" : le ? "Type / for commands · Drag or paste images" : "Drag or paste images" }, void 0, !1, {
+					}, this), /* @__PURE__ */ B("span", { children: A ? "Read-only preview" : M ? "Type / for commands · Drag or paste images" : "Drag or paste images" }, void 0, !1, {
 						fileName: $,
-						lineNumber: 528,
+						lineNumber: 532,
 						columnNumber: 11
 					}, this)]
 				}, void 0, !0, {
 					fileName: $,
-					lineNumber: 511,
+					lineNumber: 515,
 					columnNumber: 9
 				}, this)]
 			}, void 0, !0, {
 				fileName: $,
-				lineNumber: 487,
+				lineNumber: 491,
 				columnNumber: 7
 			}, this),
-			ve && /* @__PURE__ */ B(_n, {
+			ge && /* @__PURE__ */ B(xn, {
 				sampleGallery: oe,
-				onClose: () => ye(!1),
-				onUploadFile: ke,
+				onClose: () => _e(!1),
+				onUploadFile: Oe,
 				onInsert: (e) => {
 					let t = R.chain().focus().insertDynamicImage(e).run();
-					return t && P.current?.("Dynamic image inserted", "success"), t;
+					return t && I.current?.("Dynamic image inserted", "success"), t;
 				}
 			}, void 0, !1, {
 				fileName: $,
-				lineNumber: 540,
+				lineNumber: 544,
 				columnNumber: 9
 			}, this)
 		]
 	}, void 0, !0, {
 		fileName: $,
-		lineNumber: 397,
+		lineNumber: 401,
 		columnNumber: 5
 	}, this);
 });
-export { wt as DEFAULT_ENABLED_TOOLS, bn as ProRichTextEditor, Mt as formatHtml, Nt as htmlToMarkdown, Dt as parseSafeVideoEmbedUrl, jt as sanitizeHtml, H as sanitizeImageUrl, V as sanitizeLinkUrl };
+export { Ot as DEFAULT_ENABLED_TOOLS, wn as ProRichTextEditor, It as formatHtml, Lt as htmlToMarkdown, jt as parseSafeVideoEmbedUrl, Ft as sanitizeHtml, H as sanitizeImageUrl, V as sanitizeLinkUrl };
 
 //# sourceMappingURL=index.js.map

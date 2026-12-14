@@ -142,6 +142,10 @@ export const ProRichTextEditor = forwardRef<
         codeBlock: false,
         link: false,
         underline: false,
+        dropcursor: {
+          color: '#2563EB',
+          width: 3,
+        },
       }),
       Underline,
       TextStyle,

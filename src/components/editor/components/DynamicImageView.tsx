@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
+import { NodeSelection } from '@tiptap/pm/state';
 import {
   AlignLeft,
   AlignCenter,
@@ -16,6 +17,9 @@ import {
   ImageOff,
   X,
   Check,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import type { DynamicImageAttributes, ImageAlign, ImageRadius } from '../types';
 import { sanitizeLinkUrl } from '../utils/sanitize';
@@ -46,12 +50,14 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
   editor,
   deleteNode,
   extension,
+  getPos,
 }) => {
   const attrs = node.attrs as DynamicImageAttributes;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
   const [isResizing, setIsResizing] = useState(false);
+  const [isDraggingNode, setIsDraggingNode] = useState(false);
   const [liveWidth, setLiveWidth] = useState<string | null>(null);
   const [livePx, setLivePx] = useState<number | null>(null);
   const [showCropModal, setShowCropModal] = useState(false);
@@ -65,6 +71,39 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
 
   const isEditable = editor.isEditable;
   const effectiveWidth = attrs.align === 'full' ? '100%' : liveWidth || attrs.width || '85%';
+
+  const moveBlock = (direction: 'up' | 'down') => {
+    if (!isEditable || typeof getPos !== 'function') return;
+    const pos = getPos();
+    if (typeof pos !== 'number') return;
+
+    const { state, view } = editor;
+    const $pos = state.doc.resolve(pos);
+    const parent = $pos.parent;
+    const index = $pos.index();
+
+    if (direction === 'up') {
+      if (index === 0) return;
+      const prevNode = parent.child(index - 1);
+      const prevPos = pos - prevNode.nodeSize;
+      const tr = state.tr
+        .delete(pos, pos + node.nodeSize)
+        .insert(prevPos, node);
+      tr.setSelection(NodeSelection.create(tr.doc, prevPos));
+      view.dispatch(tr.scrollIntoView());
+      view.focus();
+    } else {
+      if (index >= parent.childCount - 1) return;
+      const nextNode = parent.child(index + 1);
+      const insertPos = pos + nextNode.nodeSize;
+      const tr = state.tr
+        .delete(pos, pos + node.nodeSize)
+        .insert(insertPos, node);
+      tr.setSelection(NodeSelection.create(tr.doc, insertPos));
+      view.dispatch(tr.scrollIntoView());
+      view.focus();
+    }
+  };
 
   const uploadHandler = async (file: File) => {
     setIsUploading(true);
@@ -173,7 +212,9 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
         as="figure"
         data-type="dynamic-image"
         data-align={attrs.align}
-        className={`group relative select-none ${wrapperAlignClass}`}
+        className={`group relative select-none transition-opacity ${
+          isDraggingNode ? 'opacity-45' : ''
+        } ${wrapperAlignClass}`}
         style={{ width: effectiveWidth, maxWidth: '100%' }}
       >
         <div
@@ -191,6 +232,26 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
               className="no-print absolute -top-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-lg backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95"
               onMouseDown={(e) => e.stopPropagation()}
             >
+              {/* Quick Reorder Up / Down */}
+              <button
+                type="button"
+                title="Move image up"
+                onClick={() => moveBlock('up')}
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                title="Move image down"
+                onClick={() => moveBlock('down')}
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+              </button>
+
+              <div className="mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" />
+
               {/* Alignment Controls */}
               {(
                 [
@@ -420,14 +481,41 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
             }}
           />
 
-          {/* Image Surface or Resilient Fallback */}
+          {/* Image Surface or Resilient Fallback (Draggable via Tiptap data-drag-handle) */}
           <div
+            data-drag-handle={isEditable && !isResizing ? '' : undefined}
+            draggable={isEditable && !isResizing}
+            onDragStart={() => setIsDraggingNode(true)}
+            onDragEnd={() => setIsDraggingNode(false)}
+            onDoubleClick={() => {
+              if (!imageError && attrs.src) setShowLightbox(true);
+            }}
             className={`relative overflow-hidden ${RADIUS_CLASS[attrs.radius || 'md']} ${
+              isEditable && !isResizing ? 'cursor-grab active:cursor-grabbing' : ''
+            } ${
               attrs.border
                 ? 'border border-[#CBD2DF] bg-white p-1.5 dark:border-[#33415C] dark:bg-[#171E2E]'
                 : ''
             }`}
           >
+            {/* Dedicated Visible Drag Grip Indicator (top-left) */}
+            {isEditable && !imageError && attrs.src && (
+              <div
+                data-drag-handle=""
+                draggable
+                contentEditable={false}
+                title="Drag to move image"
+                className={`no-print absolute top-2 left-2 z-20 flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-slate-900/75 px-2 text-[11px] font-medium text-white shadow-sm backdrop-blur-xs transition-opacity cursor-grab active:cursor-grabbing ${
+                  selected || isDraggingNode
+                    ? 'opacity-100'
+                    : 'opacity-0 group-hover:opacity-95'
+                }`}
+              >
+                <GripVertical className="h-3.5 w-3.5" />
+                <span>Move</span>
+              </div>
+            )}
+
             {imageError || !attrs.src ? (
               <div className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-lg bg-[#F1F3F7] p-6 text-center dark:bg-[#171E2E]">
                 <ImageOff className="h-7 w-7 text-slate-400" />
@@ -437,6 +525,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 {isEditable && (
                   <button
                     type="button"
+                    onMouseDown={(e) => e.stopPropagation()}
                     onClick={() => replaceInputRef.current?.click()}
                     className="mt-1 rounded-lg border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#232B3D] dark:bg-[#121723] dark:text-slate-200"
                   >
@@ -451,8 +540,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 title={attrs.title || undefined}
                 referrerPolicy="no-referrer"
                 onError={() => setImageError(true)}
-                onDoubleClick={() => setShowLightbox(true)}
-                className={`block h-auto w-full object-cover ${RADIUS_CLASS[attrs.radius || 'md']}`}
+                className={`pointer-events-none block h-auto w-full select-none object-cover ${RADIUS_CLASS[attrs.radius || 'md']}`}
                 draggable={false}
               />
             )}
@@ -479,6 +567,8 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
             <>
               <div
                 contentEditable={false}
+                draggable={false}
+                onMouseDown={(e) => e.stopPropagation()}
                 onPointerDown={(e) => startResize('left', e)}
                 title="Drag to resize"
                 className={`no-print absolute top-1/2 left-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${
@@ -487,6 +577,8 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
               />
               <div
                 contentEditable={false}
+                draggable={false}
+                onMouseDown={(e) => e.stopPropagation()}
                 onPointerDown={(e) => startResize('right', e)}
                 title="Drag to resize"
                 className={`no-print absolute top-1/2 right-1.5 z-20 h-10 w-1.5 -translate-y-1/2 cursor-ew-resize rounded-full bg-[#2563EB] shadow transition-opacity ${
@@ -495,6 +587,8 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
               />
               <div
                 contentEditable={false}
+                draggable={false}
+                onMouseDown={(e) => e.stopPropagation()}
                 onPointerDown={(e) => startResize('right', e)}
                 title="Drag corner to resize"
                 className={`no-print absolute right-1.5 bottom-1.5 z-20 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border-2 border-white bg-[#2563EB] shadow transition-opacity ${
@@ -507,7 +601,11 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
 
         {/* Inline Editable Figure Caption */}
         {(isEditable || attrs.caption) && (
-          <figcaption contentEditable={false} className="mt-2">
+          <figcaption
+            contentEditable={false}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="mt-2"
+          >
             {isEditable ? (
               <input
                 type="text"
