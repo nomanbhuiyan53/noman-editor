@@ -4,49 +4,36 @@
 @source "./";
 @import "./styles.css";
 
-/* Scoped base reset strictly inside noman-editor & its portals so host app
-   CSS (Tailwind v3/v4, @tailwindcss/forms, Bootstrap, MUI, or plain CSS)
-   never breaks editor buttons, inputs, or modals—and we never pollute host CSS. */
-@layer base {
-  .noman-editor-root,
-  .noman-editor-root *,
-  .noman-editor-root *::before,
-  .noman-editor-root *::after,
-  .noman-editor-portal,
-  .noman-editor-portal *,
-  .noman-editor-portal *::before,
-  .noman-editor-portal *::after {
-    box-sizing: border-box;
-    border-style: solid;
-    border-width: 0;
-  }
+/* Zero-specificity (:where = 0,0,0) scoped reset strictly inside noman-editor
+   and its portals so any editor utility class wins automatically, even with
+   zero @layer directives (100% compatible with Tailwind v3, v4, Next.js, and plain CSS). */
+:where(.noman-editor-root, .noman-editor-portal),
+:where(.noman-editor-root, .noman-editor-portal) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 0;
+}
 
-  .noman-editor-root button,
-  .noman-editor-portal button {
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    color: inherit;
-    background-color: transparent;
-    background-image: none;
-    padding: 0;
-    margin: 0;
-    cursor: pointer;
-  }
+:where(.noman-editor-root, .noman-editor-portal) :where(button) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background-color: transparent;
+  background-image: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
 
-  .noman-editor-root button:disabled,
-  .noman-editor-portal button:disabled {
-    cursor: not-allowed;
-  }
+:where(.noman-editor-root, .noman-editor-portal) :where(button:disabled) {
+  cursor: not-allowed;
+}
 
-  .noman-editor-root input,
-  .noman-editor-portal input,
-  .noman-editor-root select,
-  .noman-editor-portal select {
-    font-family: inherit;
-    color: inherit;
-    margin: 0;
-  }
+:where(.noman-editor-root, .noman-editor-portal) :where(input, select) {
+  font-family: inherit;
+  color: inherit;
+  margin: 0;
 }
 
 /* Shield native selects inside editor/code blocks from @tailwindcss/forms chevron/padding overrides */

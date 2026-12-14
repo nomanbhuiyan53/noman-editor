@@ -1,6 +1,6 @@
 {
   "name": "noman-editor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A professional, all-tools-supported reusable React rich text editor with dynamic image upload, drag-drop, resize, crop, alignment, captions, tables, slash commands, and HTML/Markdown/JSON/PDF export.",
   "author": "Noman Bhuyan",
   "license": "MIT",
