@@ -710,31 +710,95 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <>
           <ToolBtn
             title="Align left"
-            active={editor.isActive({ textAlign: 'left' })}
-            onClick={() => editor.chain().focus().setTextAlign('left').run()}
+            active={
+              editor.isActive('dynamicImage')
+                ? editor.getAttributes('dynamicImage').align === 'left'
+                : editor.isActive({ textAlign: 'left' })
+            }
+            onClick={() => {
+              if (editor.isActive('dynamicImage')) {
+                const curWidth = editor.getAttributes('dynamicImage').width;
+                editor
+                  .chain()
+                  .focus()
+                  .updateAttributes('dynamicImage', {
+                    align: 'left',
+                    width: curWidth === '100%' ? '60%' : curWidth,
+                  })
+                  .run();
+              } else {
+                editor.chain().focus().setTextAlign('left').run();
+              }
+            }}
           >
             <AlignLeft className="h-4 w-4" />
           </ToolBtn>
           <ToolBtn
             title="Align center"
-            active={editor.isActive({ textAlign: 'center' })}
-            onClick={() => editor.chain().focus().setTextAlign('center').run()}
+            active={
+              editor.isActive('dynamicImage')
+                ? (editor.getAttributes('dynamicImage').align || 'center') === 'center'
+                : editor.isActive({ textAlign: 'center' })
+            }
+            onClick={() => {
+              if (editor.isActive('dynamicImage')) {
+                editor
+                  .chain()
+                  .focus()
+                  .updateAttributes('dynamicImage', { align: 'center' })
+                  .run();
+              } else {
+                editor.chain().focus().setTextAlign('center').run();
+              }
+            }}
           >
             <AlignCenter className="h-4 w-4" />
           </ToolBtn>
           <ToolBtn
             title="Align right"
-            active={editor.isActive({ textAlign: 'right' })}
-            onClick={() => editor.chain().focus().setTextAlign('right').run()}
+            active={
+              editor.isActive('dynamicImage')
+                ? editor.getAttributes('dynamicImage').align === 'right'
+                : editor.isActive({ textAlign: 'right' })
+            }
+            onClick={() => {
+              if (editor.isActive('dynamicImage')) {
+                const curWidth = editor.getAttributes('dynamicImage').width;
+                editor
+                  .chain()
+                  .focus()
+                  .updateAttributes('dynamicImage', {
+                    align: 'right',
+                    width: curWidth === '100%' ? '60%' : curWidth,
+                  })
+                  .run();
+              } else {
+                editor.chain().focus().setTextAlign('right').run();
+              }
+            }}
           >
             <AlignRight className="h-4 w-4" />
           </ToolBtn>
           {!isCompact && (
             <>
               <ToolBtn
-                title="Justify"
-                active={editor.isActive({ textAlign: 'justify' })}
-                onClick={() => editor.chain().focus().setTextAlign('justify').run()}
+                title="Justify / Full width"
+                active={
+                  editor.isActive('dynamicImage')
+                    ? editor.getAttributes('dynamicImage').align === 'full'
+                    : editor.isActive({ textAlign: 'justify' })
+                }
+                onClick={() => {
+                  if (editor.isActive('dynamicImage')) {
+                    editor
+                      .chain()
+                      .focus()
+                      .updateAttributes('dynamicImage', { align: 'full', width: '100%' })
+                      .run();
+                  } else {
+                    editor.chain().focus().setTextAlign('justify').run();
+                  }
+                }}
               >
                 <AlignJustify className="h-4 w-4" />
               </ToolBtn>

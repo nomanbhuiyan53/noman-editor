@@ -402,43 +402,39 @@
 .hljs-meta { color: #79C0FF; }
 
 .sk-prose figure[data-type="dynamic-image"] {
-  margin: 1.25rem auto;
-  display: table;
+  display: block;
+  width: 100%;
+  margin: 1.25rem 0;
   max-width: 100%;
 }
 
 .sk-prose figure[data-type="dynamic-image"][data-align="left"] {
-  float: left;
-  margin: 0.35rem 1.5rem 1rem 0;
+  text-align: left;
 }
 
 .sk-prose figure[data-type="dynamic-image"][data-align="right"] {
-  float: right;
-  margin: 0.35rem 0 1rem 1.5rem;
+  text-align: right;
 }
 
 .sk-prose figure[data-type="dynamic-image"][data-align="center"] {
-  margin: 1.35rem auto;
-  float: none;
+  text-align: center;
 }
 
 .sk-prose figure[data-type="dynamic-image"][data-align="full"] {
   width: 100% !important;
-  margin: 1.5rem 0;
-  float: none;
+  text-align: center;
 }
 
 .sk-prose figure[data-type="dynamic-image"] img {
-  display: block;
-  width: 100%;
+  display: inline-block;
+  max-width: 100%;
   height: auto;
 }
 
 .sk-prose figure[data-type="dynamic-image"] figcaption {
-  margin-top: 0.5rem;
+  margin-top: 0.45rem;
   font-size: 0.82rem;
   color: var(--sk-fg-muted);
-  text-align: center;
   line-height: 1.45;
 }
 

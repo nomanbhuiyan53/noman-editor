@@ -172,7 +172,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
   const setAlignment = (align: ImageAlign) => {
     updateAttributes({
       align,
-      width: align === 'full' ? '100%' : attrs.width === '100%' && (align === 'left' || align === 'right') ? '48%' : attrs.width,
+      width: align === 'full' ? '100%' : attrs.width === '100%' && align !== 'center' ? '60%' : attrs.width,
     });
   };
 
@@ -197,14 +197,14 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
     setShowMetaPopover(false);
   };
 
-  const wrapperAlignClass =
+  const innerAlignStyle: React.CSSProperties =
     attrs.align === 'left'
-      ? 'float-left mr-6 mb-4 mt-1'
+      ? { width: effectiveWidth, maxWidth: '100%', marginLeft: 0, marginRight: 'auto' }
       : attrs.align === 'right'
-        ? 'float-right ml-6 mb-4 mt-1'
+        ? { width: effectiveWidth, maxWidth: '100%', marginLeft: 'auto', marginRight: 0 }
         : attrs.align === 'full'
-          ? 'mx-0 my-5 clear-both'
-          : 'mx-auto my-5 clear-both';
+          ? { width: '100%', maxWidth: '100%', marginLeft: 0, marginRight: 0 }
+          : { width: effectiveWidth, maxWidth: '100%', marginLeft: 'auto', marginRight: 'auto' };
 
   return (
     <>
@@ -212,32 +212,25 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
         as="figure"
         data-type="dynamic-image"
         data-align={attrs.align}
-        className={`group relative select-none transition-opacity ${
+        className={`group relative my-5 block w-full select-none transition-opacity ${
           isDraggingNode ? 'opacity-45' : ''
-        } ${wrapperAlignClass}`}
-        style={{ width: effectiveWidth, maxWidth: '100%' }}
+        }`}
+        style={{ width: '100%', maxWidth: '100%' }}
       >
-        <div
-          ref={containerRef}
-          className={`relative transition-shadow ${
-            selected && isEditable
-              ? 'ring-2 ring-[#2563EB] ring-offset-2 ring-offset-white dark:ring-offset-[#121723]'
-              : ''
-          } ${RADIUS_CLASS[attrs.radius || 'md']}`}
-        >
-          {/* Floating Contextual Media Toolbar */}
-          {selected && isEditable && (
-            <div
-              contentEditable={false}
-              className="no-print absolute -top-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-lg backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95"
-              onMouseDown={(e) => e.stopPropagation()}
-            >
+        {/* Floating Contextual Media Toolbar — anchored to full-width wrapper so it NEVER clips */}
+        {selected && isEditable && (
+          <div
+            contentEditable={false}
+            className="no-print mb-2 flex w-full justify-center"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-xl border border-[#E4E7EC] bg-white/95 p-1 shadow-lg backdrop-blur-xs dark:border-[#232B3D] dark:bg-[#171E2E]/95">
               {/* Quick Reorder Up / Down */}
               <button
                 type="button"
                 title="Move image up"
                 onClick={() => moveBlock('up')}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
               >
                 <ArrowUp className="h-3.5 w-3.5" />
               </button>
@@ -245,19 +238,19 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 type="button"
                 title="Move image down"
                 onClick={() => moveBlock('down')}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
               >
                 <ArrowDown className="h-3.5 w-3.5" />
               </button>
 
-              <div className="mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" />
+              <div className="mx-1 h-4 w-px shrink-0 bg-[#E4E7EC] dark:bg-[#232B3D]" />
 
-              {/* Alignment Controls */}
+              {/* Alignment Controls (Left / Center / Right / Full) */}
               {(
                 [
-                  { id: 'left', icon: AlignLeft, label: 'Float left' },
-                  { id: 'center', icon: AlignCenter, label: 'Center block' },
-                  { id: 'right', icon: AlignRight, label: 'Float right' },
+                  { id: 'left', icon: AlignLeft, label: 'Align left' },
+                  { id: 'center', icon: AlignCenter, label: 'Align center' },
+                  { id: 'right', icon: AlignRight, label: 'Align right' },
                   { id: 'full', icon: Maximize2, label: 'Full width' },
                 ] as const
               ).map((item) => {
@@ -269,7 +262,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                     type="button"
                     title={item.label}
                     onClick={() => setAlignment(item.id)}
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                       active
                         ? 'bg-[#2563EB] text-white'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
@@ -280,7 +273,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 );
               })}
 
-              <div className="mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" />
+              <div className="mx-1 h-4 w-px shrink-0 bg-[#E4E7EC] dark:bg-[#232B3D]" />
 
               {/* Quick Width Presets */}
               {WIDTH_PRESETS.map((preset) => {
@@ -295,7 +288,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                         align: attrs.align === 'full' ? 'center' : attrs.align,
                       })
                     }
-                    className={`h-7 rounded-lg px-1.5 font-mono text-[11px] font-medium tabular-nums transition-colors ${
+                    className={`h-7 shrink-0 whitespace-nowrap rounded-lg px-2 font-mono text-[11px] font-medium tabular-nums transition-colors ${
                       active
                         ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400'
                         : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -306,14 +299,14 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 );
               })}
 
-              <div className="mx-1 h-4 w-px bg-[#E4E7EC] dark:bg-[#232B3D]" />
+              <div className="mx-1 h-4 w-px shrink-0 bg-[#E4E7EC] dark:bg-[#232B3D]" />
 
               {/* Crop & Transform Studio */}
               <button
                 type="button"
                 title="Crop, rotate & flip"
                 onClick={() => setShowCropModal(true)}
-                className="flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap"
+                className="flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Crop className="h-3.5 w-3.5" />
                 Crop
@@ -324,7 +317,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 type="button"
                 title={`Corner radius: ${attrs.radius || 'md'}`}
                 onClick={cycleRadius}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <Square className="h-3.5 w-3.5" />
               </button>
@@ -334,7 +327,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 type="button"
                 title="Toggle subtle frame border"
                 onClick={() => updateAttributes({ border: !attrs.border })}
-                className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   attrs.border
                     ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -353,7 +346,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                   setMetaError(null);
                   setShowMetaPopover((v) => !v);
                 }}
-                className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   showMetaPopover || attrs.href
                     ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -367,7 +360,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 type="button"
                 title="Inspect fullscreen"
                 onClick={() => setShowLightbox(true)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <Eye className="h-3.5 w-3.5" />
               </button>
@@ -377,7 +370,7 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 type="button"
                 title="Replace image file"
                 onClick={() => replaceInputRef.current?.click()}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <Upload className="h-3.5 w-3.5" />
               </button>
@@ -387,12 +380,24 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 type="button"
                 title="Delete image"
                 onClick={deleteNode}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/20 dark:hover:text-red-400"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/20 dark:hover:text-red-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
-          )}
+          </div>
+        )}
+
+        {/* Inner Aligned Image + Caption Container */}
+        <div style={innerAlignStyle}>
+          <div
+            ref={containerRef}
+            className={`relative transition-shadow ${
+              selected && isEditable
+                ? 'ring-2 ring-[#2563EB] ring-offset-2 ring-offset-white dark:ring-offset-[#121723]'
+                : ''
+            } ${RADIUS_CLASS[attrs.radius || 'md']}`}
+          >
 
           {/* Alt Text & Link Popover */}
           {showMetaPopover && selected && isEditable && (
@@ -498,14 +503,14 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
                 : ''
             }`}
           >
-            {/* Dedicated Visible Drag Grip Indicator (top-left) */}
+            {/* Dedicated Visible Drag Grip Indicator (top-left, clear of resize bar) */}
             {isEditable && !imageError && attrs.src && (
               <div
                 data-drag-handle=""
                 draggable
                 contentEditable={false}
                 title="Drag to move image"
-                className={`no-print absolute top-2 left-2 z-20 flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-slate-900/75 px-2 text-[11px] font-medium text-white shadow-sm backdrop-blur-xs transition-opacity cursor-grab active:cursor-grabbing ${
+                className={`no-print absolute top-2 left-5 z-20 flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-slate-900/75 px-2 text-[11px] font-medium text-white shadow-sm backdrop-blur-xs transition-opacity cursor-grab active:cursor-grabbing ${
                   selected || isDraggingNode
                     ? 'opacity-100'
                     : 'opacity-0 group-hover:opacity-95'
@@ -597,30 +602,32 @@ export const DynamicImageView: React.FC<NodeViewProps> = ({
               />
             </>
           )}
-        </div>
+          </div>
 
-        {/* Inline Editable Figure Caption */}
-        {(isEditable || attrs.caption) && (
-          <figcaption
-            contentEditable={false}
-            onMouseDown={(e) => e.stopPropagation()}
-            className="mt-2"
-          >
-            {isEditable ? (
-              <input
-                type="text"
-                value={attrs.caption || ''}
-                onChange={(e) => updateAttributes({ caption: e.target.value })}
-                placeholder="Add a caption..."
-                className="w-full bg-transparent text-center text-xs text-slate-500 outline-none placeholder:text-slate-400/70 focus:text-slate-800 dark:text-slate-400 dark:focus:text-slate-200"
-              />
-            ) : (
-              <span className="block text-center text-xs text-slate-500 dark:text-slate-400">
-                {attrs.caption}
-              </span>
-            )}
-          </figcaption>
-        )}
+          {/* Inline Editable Figure Caption */}
+          {(isEditable || attrs.caption) && (
+            <figcaption
+              contentEditable={false}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="mt-2"
+            >
+              {isEditable ? (
+                <input
+                  type="text"
+                  value={attrs.caption || ''}
+                  onChange={(e) => updateAttributes({ caption: e.target.value })}
+                  placeholder="Add a caption..."
+                  style={{ border: 'none', boxShadow: 'none', background: 'transparent', padding: '2px 4px' }}
+                  className="w-full border-0 bg-transparent text-center text-xs text-slate-500 shadow-none outline-none placeholder:text-slate-400/70 focus:text-slate-800 dark:text-slate-400 dark:focus:text-slate-200"
+                />
+              ) : (
+                <span className="block text-center text-xs text-slate-500 dark:text-slate-400">
+                  {attrs.caption}
+                </span>
+              )}
+            </figcaption>
+          )}
+        </div>
       </NodeViewWrapper>
 
       {/* Crop & Transform Studio Modal */}

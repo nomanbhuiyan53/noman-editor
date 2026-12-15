@@ -71,14 +71,22 @@ export const DynamicImageExtension = Node.create<DynamicImageOptions>({
       },
       width: {
         default: '100%',
-        parseHTML: (el) =>
-          el.getAttribute('data-width') ||
-          (el as HTMLElement).style?.width ||
-          '100%',
+        parseHTML: (el) => {
+          const img = el.querySelector('img') as HTMLElement | null;
+          return (
+            el.getAttribute('data-width') ||
+            img?.style?.width ||
+            (el as HTMLElement).style?.width ||
+            '100%'
+          );
+        },
       },
       align: {
         default: 'center',
-        parseHTML: (el) => el.getAttribute('data-align') || 'center',
+        parseHTML: (el) =>
+          el.getAttribute('data-align') ||
+          (el as HTMLElement).style?.textAlign ||
+          'center',
       },
       radius: {
         default: 'md',
@@ -124,6 +132,9 @@ export const DynamicImageExtension = Node.create<DynamicImageOptions>({
     const attrs = node.attrs as DynamicImageAttributes;
     const safeSrc = sanitizeImageUrl(attrs.src) || '';
     const safeHref = attrs.href ? sanitizeLinkUrl(attrs.href) : null;
+    const align = attrs.align || 'center';
+    const width = align === 'full' ? '100%' : attrs.width || '100%';
+    const textAlign = align === 'left' ? 'left' : align === 'right' ? 'right' : 'center';
 
     const radiusMap: Record<string, string> = {
       none: '0px',
@@ -133,6 +144,11 @@ export const DynamicImageExtension = Node.create<DynamicImageOptions>({
     };
 
     const imgStyle = [
+      'display: inline-block',
+      `width: ${width}`,
+      'max-width: 100%',
+      'height: auto',
+      'box-sizing: border-box',
       `border-radius: ${radiusMap[attrs.radius] || '12px'}`,
       attrs.border ? 'border: 1px solid #CBD2DF; padding: 4px; background: #FFFFFF' : '',
     ]
@@ -151,24 +167,47 @@ export const DynamicImageExtension = Node.create<DynamicImageOptions>({
     ];
 
     const mediaChild = safeHref
-      ? ['a', { href: safeHref, target: '_blank', rel: 'noopener noreferrer' }, imgElement]
+      ? [
+          'a',
+          {
+            href: safeHref,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            style: 'display: inline-block; max-width: 100%;',
+          },
+          imgElement,
+        ]
       : imgElement;
 
     const children: any[] = [mediaChild];
     if (attrs.caption && attrs.caption.trim()) {
-      children.push(['figcaption', {}, attrs.caption.trim()]);
+      children.push([
+        'figcaption',
+        {
+          style: `display: block; margin-top: 6px; font-size: 13px; color: #64748b; text-align: ${textAlign};`,
+        },
+        attrs.caption.trim(),
+      ]);
     }
+
+    const figureStyle = [
+      'display: block',
+      'width: 100%',
+      'max-width: 100%',
+      'margin: 16px 0',
+      `text-align: ${textAlign}`,
+    ].join('; ');
 
     return [
       'figure',
       mergeAttributes({
         'data-type': 'dynamic-image',
-        'data-align': attrs.align || 'center',
-        'data-width': attrs.width || '100%',
+        'data-align': align,
+        'data-width': width,
         'data-radius': attrs.radius || 'md',
         'data-border': String(Boolean(attrs.border)),
         'data-caption': attrs.caption || '',
-        style: attrs.align === 'full' ? 'width: 100%' : `width: ${attrs.width || '100%'}`,
+        style: figureStyle,
       }),
       ...children,
     ];
